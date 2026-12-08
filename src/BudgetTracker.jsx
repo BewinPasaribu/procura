@@ -34,6 +34,7 @@ import {
 } from "recharts";
 
 import { BRAND } from "./brand";
+import { useBahasa, SaklarBahasa, pilih } from "./i18n";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
 const MONTHS_FULL = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
@@ -66,7 +67,7 @@ function emptyMonths() {
 // yang membandingkan dua departemen sekaligus.
 // travel = { budget: <angka setahun>, expenses: [...] }. Perjalanan dinas IKUT dihitung
 // di semua metrik ini (Total Anggaran, Total Realisasi, % Terpakai, Penghematan,
-// Rasio thd Net Sales) — anggaran tahunannya dibagi rata 12 bulan. Forecast tidak memakai
+// Rasio Realisasi terhadap Net Sales) — anggaran tahunannya dibagi rata 12 bulan. Forecast tidak memakai
 // fungsi ini sama sekali, jadi dinas tetap tidak masuk forecast.
 function computeYearMetrics(budget, expenses, netSales, year, travel) {
   const budgetTotals = emptyMonths();
@@ -554,6 +555,7 @@ function WavingAppName({ className = "", style }) {
 }
 
 function DepartmentLandingScreen({ onSelect }) {
+  const { t, lang } = useBahasa();
   const cards = BRAND.departments;
   const toneMap = {
     teal: { bg: "bg-teal-50", ring: "group-hover:ring-teal-300", icon: "bg-teal-500", text: "text-teal-700" },
@@ -578,7 +580,8 @@ function DepartmentLandingScreen({ onSelect }) {
           <p className="text-xs text-slate-400 font-semibold uppercase tracking-[0.15em] mt-1">
             {BRAND.appLongName}
           </p>
-          <p className="text-slate-500 text-sm mt-4">Pilih departemen untuk melanjutkan</p>
+          <div className="mt-4"><SaklarBahasa gelap={false} /></div>
+          <p className="text-slate-500 text-sm mt-4">{t("Pilih departemen untuk melanjutkan")}</p>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -594,8 +597,8 @@ function DepartmentLandingScreen({ onSelect }) {
                 <div className={`w-11 h-11 rounded-xl ${tone.icon} flex items-center justify-center mb-4`}>
                   <Icon className="w-5 h-5 text-white" />
                 </div>
-                <p className={`font-bold ${tone.text}`}>{c.label}</p>
-                <p className="text-xs text-slate-400 mt-1.5 leading-relaxed">{c.desc}</p>
+                <p className={`font-bold ${tone.text}`}>{pilih(lang, c.label, c.labelEn)}</p>
+                <p className="text-xs text-slate-400 mt-1.5 leading-relaxed">{pilih(lang, c.desc, c.descEn)}</p>
               </button>
             );
           })}
@@ -844,6 +847,7 @@ function bacaRuteOperator() {
 }
 
 export default function BudgetTracker() {
+  const { t } = useBahasa();
   const [ruteOperator, setRuteOperator] = useState(bacaRuteOperator);
   useEffect(() => {
     const onHash = () => setRuteOperator(bacaRuteOperator());
@@ -1611,7 +1615,7 @@ export default function BudgetTracker() {
   // monthlyData = angka GABUNGAN (pembelian barang + perjalanan dinas).
   // Dipakai untuk semua metrik Dashboard, Excel, dan PDF, sesuai keputusan:
   // dinas ikut penuh ke Total Anggaran, Total Realisasi, % Terpakai, Penghematan,
-  // dan Rasio thd Net Sales. Anggaran dinas yang berupa 1 angka setahun dibagi
+  // dan Rasio Realisasi terhadap Net Sales. Anggaran dinas yang berupa 1 angka setahun dibagi
   // rata 12 bulan supaya bisa dibandingkan per bulan. Forecast TETAP tidak
   // memakai angka dinas (lihat computeItemForecast — sumbernya expensesByYear saja).
   const monthlyData = useMemo(() => {
@@ -1965,7 +1969,7 @@ export default function BudgetTracker() {
     XLSX.utils.book_append_sheet(wb, wsExpenses, "Pembelian");
 
     // ===== Sheet 4: Analisis Bulanan (pakai rumus asli, Net Sales & Ratio) =====
-    const dashHeader = ["Bulan", "Anggaran", "Realisasi", "% Terpakai", "Net Sales", "Ratio thd Sales", "Status", "% Penghematan"];
+    const dashHeader = ["Bulan", "Anggaran", "Realisasi", "% Terpakai", "Net Sales", "Rasio Realisasi/Net Sales", "Status", "% Penghematan"];
     const dashRows = monthlyData.map((m) => [m.month, m.budget, m.actual, 0, m.netSales, 0, "", 0]);
     const aoa4 = [
       [`ANALISIS ANGGARAN VS REALISASI ${currentYear}`],
@@ -2057,10 +2061,10 @@ export default function BudgetTracker() {
     wsDash["!merges"].push({ s: { r: legendR, c: 0 }, e: { r: legendR, c: dashHeader.length - 1 } });
     const legendLines = [
       `• % Terpakai = Realisasi ÷ Anggaran, sel diformat Percentage (%). Contoh rumus di sel D4: =IF(B4=0,0,C4/B4)`,
-      `• Ratio thd Sales = Realisasi ÷ Net Sales, sel diformat Percentage (%) dengan 2 desimal supaya angka kecil tetap terlihat. Contoh rumus di sel F4: =IF(E4=0,0,C4/E4)`,
+      `• Rasio Realisasi/Net Sales = Realisasi ÷ Net Sales, sel diformat Percentage (%) dengan 2 desimal supaya angka kecil tetap terlihat. Contoh rumus di sel F4: =IF(E4=0,0,C4/E4)`,
       `• % Penghematan = (Anggaran − Realisasi) ÷ Anggaran × 100. Contoh rumus di sel H4: =IF(B4=0,0,ROUND((B4-C4)/B4*100,1))`,
       `• Status = "Aman" jika % Terpakai < ${settings.yellowPct}% (sel K1, disimpan sebagai ${(settings.yellowPct / 100).toFixed(2)}); "Mendekati" jika ≥ ${settings.yellowPct}%; "Melebihi" jika ≥ ${settings.redPct}% (sel K2)`,
-      `• Baris TOTAL: Anggaran/Realisasi/Net Sales pakai SUM(...) satu tahun penuh. % Terpakai (D16) dan Ratio thd Sales (F16) pakai AVERAGEIF(...) — rata-rata dari persentase tiap bulan, HANYA bulan s/d "Bulan Berjalan" (sel K3 = ${effectiveCutoff}). % Penghematan (H16) dihitung dengan cara finance yang benar: SUMIF(...) Anggaran YTD dibandingkan Realisasi YTD (apple-to-apple, periode yang sama) — BUKAN Anggaran satu tahun penuh dibanding Realisasi yang baru berjalan sebagian, supaya persentase hemat tidak berlebihan`,
+      `• Baris TOTAL: Anggaran/Realisasi/Net Sales pakai SUM(...) satu tahun penuh. % Terpakai (D16) dan Rasio Realisasi/Net Sales (F16) pakai AVERAGEIF(...) — rata-rata dari persentase tiap bulan, HANYA bulan s/d "Bulan Berjalan" (sel K3 = ${effectiveCutoff}). % Penghematan (H16) dihitung dengan cara finance yang benar: SUMIF(...) Anggaran YTD dibandingkan Realisasi YTD (apple-to-apple, periode yang sama) — BUKAN Anggaran satu tahun penuh dibanding Realisasi yang baru berjalan sebagian, supaya persentase hemat tidak berlebihan`,
       `• Klik sel mana pun di kolom % Terpakai, Ratio, Status, atau % Penghematan untuk melihat rumus aslinya di formula bar Excel`,
     ];
     legendLines.forEach((line, i) => {
@@ -2127,7 +2131,7 @@ export default function BudgetTracker() {
       if (wsTravel[ref]) wsTravel[ref].s = { font: { bold: true }, fill: { patternType: "solid", fgColor: { rgb: "EEF2FF" } }, border: borderAll, numFmt: c === 4 ? moneyFmt : undefined, alignment: { horizontal: c === 4 ? "right" : "right" } };
     }
     const noteR = travelTotalR + 2;
-    wsTravel[XLSX.utils.encode_cell({ r: noteR, c: 0 })] = { t: "s", v: "Catatan: biaya perjalanan dinas IKUT dihitung di Total Anggaran, Total Realisasi, % Terpakai, Penghematan, dan Rasio thd Net Sales. Anggaran dinas (1 angka setahun) dibagi rata 12 bulan saat dibandingkan per bulan. Perjalanan dinas TIDAK ikut dihitung di Forecast rencana pembelian barang.", s: { font: { sz: 10, color: { rgb: "334155" } } } };
+    wsTravel[XLSX.utils.encode_cell({ r: noteR, c: 0 })] = { t: "s", v: "Catatan: biaya perjalanan dinas IKUT dihitung di Total Anggaran, Total Realisasi, % Terpakai, Penghematan, dan Rasio Realisasi terhadap Net Sales. Anggaran dinas (1 angka setahun) dibagi rata 12 bulan saat dibandingkan per bulan. Perjalanan dinas TIDAK ikut dihitung di Forecast rencana pembelian barang.", s: { font: { sz: 10, color: { rgb: "334155" } } } };
     wsTravel["!merges"].push({ s: { r: noteR, c: 0 }, e: { r: noteR, c: 4 } });
     wsTravel["!ref"] = XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: noteR, c: 4 } });
     XLSX.utils.book_append_sheet(wb, wsTravel, "Perjalanan Dinas");
@@ -2300,7 +2304,7 @@ export default function BudgetTracker() {
 
       autoTable(doc, {
         startY: y,
-        head: [["Bulan", "Anggaran", "Realisasi", "% Terpakai", "Net Sales", "Ratio thd Sales", "Status", "% Hemat"]],
+        head: [["Bulan", "Anggaran", "Realisasi", "% Terpakai", "Net Sales", "Rasio Realisasi/Net Sales", "Status", "% Hemat"]],
         body,
         styles: { fontSize: 7, cellPadding: 1.6 },
         headStyles: { fillColor: [15, 23, 42], textColor: 255, fontSize: 7 },
@@ -2364,7 +2368,7 @@ export default function BudgetTracker() {
         doc.setFontSize(6.5);
         doc.setTextColor(148, 163, 184);
         doc.text(
-          "Biaya perjalanan dinas sudah ikut dihitung di Total Anggaran, Total Realisasi, % Terpakai, Penghematan, dan Rasio thd Net Sales di atas. Tidak ikut dihitung di Forecast rencana pembelian barang.",
+          "Biaya perjalanan dinas sudah ikut dihitung di Total Anggaran, Total Realisasi, % Terpakai, Penghematan, dan Rasio Realisasi terhadap Net Sales di atas. Tidak ikut dihitung di Forecast rencana pembelian barang.",
           marginX, noteY, { maxWidth: pageW - marginX * 2 }
         );
       }
@@ -2513,14 +2517,15 @@ export default function BudgetTracker() {
                     className="appearance-none bg-slate-800 border border-slate-700 text-slate-50 rounded-lg pl-3 sm:pl-4 pr-8 sm:pr-9 py-1.5 sm:py-2 text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-teal-500 cursor-pointer"
                   >
                     {years.map((y) => <option key={y} value={y}>{y}</option>)}
-                    <option value="__add__">+ Tambah tahun...</option>
+                    <option value="__add__">{t("+ Tambah tahun...")}</option>
                   </select>
                   <ChevronDown className="w-4 h-4 absolute right-2 sm:right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400" />
                 </div>
                 <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+                  <SaklarBahasa />
                   <button
                     onClick={exportExcel}
-                    title="Export Excel"
+                    title={t("Export Excel")}
                     className="flex items-center gap-1.5 sm:gap-2 bg-teal-600 hover:bg-teal-500 transition-colors text-white text-xs sm:text-sm font-semibold px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-lg shadow-sm shadow-teal-900/30"
                   >
                     <Download className="w-4 h-4 shrink-0" /> <span className="hidden sm:inline">Export Excel</span>
@@ -2545,14 +2550,14 @@ export default function BudgetTracker() {
             <input
               autoFocus
               type="number"
-              placeholder="cth. 2027"
+              placeholder={t("cth. 2027")}
               value={newYearInput}
               onChange={(e) => setNewYearInput(e.target.value)}
               onKeyDown={(e) => { if (e.key === "Enter") addYear(newYearInput); }}
               className="bg-slate-800 border border-slate-700 rounded-lg px-3 py-1.5 text-sm w-28 sm:w-32 focus:outline-none focus:ring-2 focus:ring-teal-500"
             />
-            <button onClick={() => addYear(newYearInput)} className="bg-teal-600 hover:bg-teal-500 text-white text-sm font-semibold px-3 py-1.5 rounded-lg">Tambah</button>
-            <button onClick={() => { setShowAddYear(false); setNewYearInput(""); }} className="text-slate-400 hover:text-slate-200 text-sm px-2">Batal</button>
+            <button onClick={() => addYear(newYearInput)} className="bg-teal-600 hover:bg-teal-500 text-white text-sm font-semibold px-3 py-1.5 rounded-lg">{t("Tambah")}</button>
+            <button onClick={() => { setShowAddYear(false); setNewYearInput(""); }} className="text-slate-400 hover:text-slate-200 text-sm px-2">{t("Batal")}</button>
           </div>
         )}
 
@@ -2560,13 +2565,13 @@ export default function BudgetTracker() {
         {department !== "quality" && (
           <div className="max-w-6xl mx-auto px-4 sm:px-6 flex gap-1 border-t border-slate-800 overflow-x-auto">
             {[
-              { id: "dashboard", label: "Dashboard" },
-              { id: "budget", label: "Anggaran" },
-              { id: "purchases", label: "Pembelian" },
-              { id: "travel", label: "Perjalanan Dinas" },
-              { id: "stock", label: "Stok" },
-              { id: "request", label: "Request" },
-              { id: "forecast", label: "Forecast" },
+              { id: "dashboard", label: t("Dashboard") },
+              { id: "budget", label: t("Anggaran") },
+              { id: "purchases", label: t("Pembelian") },
+              { id: "travel", label: t("Perjalanan Dinas") },
+              { id: "stock", label: t("Stok") },
+              { id: "request", label: t("Request") },
+              { id: "forecast", label: t("Forecast") },
             ].map((t) => (
               <button
                 key={t.id}
@@ -2734,6 +2739,7 @@ export default function BudgetTracker() {
 // DASHBOARD TAB
 // ============================================================
 function DashboardTab({ monthlyData, statusStyles, yearBudgetTotal, yearActualTotal, yearNetSalesTotal, yearRatio, yearSavingPct, yearPctTerpakaiYTD, effectiveCutoff, settings, setSettings, currentYear, receivedCount, pendingCount, travelBudgetTotal, travelUsedTotal, travelRemaining, travelPctUsed, travelTripCount, stockLevels, stockAlerts, stockNeedOrderCount, stockItemCount, goToStock }) {
+  const { t } = useBahasa();
   const [showSettings, setShowSettings] = useState(false);
   const now = new Date();
   const isCurrentYear = now.getFullYear() === currentYear;
@@ -2765,9 +2771,9 @@ function DashboardTab({ monthlyData, statusStyles, yearBudgetTotal, yearActualTo
 
       {/* Summary cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <SummaryCard label="Total Anggaran (1 Tahun)" value={idr(yearBudgetTotal)} tone="slate" />
-        <SummaryCard label="Total Realisasi" value={idr(yearActualTotal)} tone="slate" />
-        <SummaryCard label="Total Net Sales (1 Tahun)" value={idr(yearNetSalesTotal)} tone="slate" icon={TrendingUp} />
+        <SummaryCard label={t("Total Anggaran (1 Tahun)")} value={idr(yearBudgetTotal)} tone="slate" />
+        <SummaryCard label={t("Total Realisasi")} value={idr(yearActualTotal)} tone="slate" />
+        <SummaryCard label={t("Total Net Sales (1 Tahun)")} value={idr(yearNetSalesTotal)} tone="slate" icon={TrendingUp} />
         <SummaryCard
           label={`Penghematan (YTD s/d ${monthName(effectiveCutoff)})`}
           value={`${yearSavingPct.toFixed(1)}%`}
@@ -2777,7 +2783,7 @@ function DashboardTab({ monthlyData, statusStyles, yearBudgetTotal, yearActualTo
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <SummaryCard label={`% Terpakai YTD (s/d ${monthName(effectiveCutoff)})`} value={`${yearPctTerpakaiYTD.toFixed(1)}%`} tone="slate" />
-        <SummaryCard label="Rasio Realisasi thd Net Sales (YTD)" value={`${yearRatio.toFixed(2)}%`} tone="slate" />
+        <SummaryCard label={t("Rasio Realisasi terhadap Net Sales (YTD)")} value={`${yearRatio.toFixed(2)}%`} tone="slate" />
         <SummaryCard label="Barang Diterima" value={receivedCount} tone="emerald" icon={PackageCheck} />
         <SummaryCard label="Menunggu Receipt" value={pendingCount} tone="amber" icon={Clock} />
       </div>
@@ -2982,6 +2988,12 @@ function DashboardTab({ monthlyData, statusStyles, yearBudgetTotal, yearActualTo
 
 
 function SummaryCard({ label, value, tone, icon: Icon }) {
+  // Angka rupiah bisa sampai belasan karakter ("Rp 259.851.311.806"). Tanpa
+  // penyesuaian, teksnya patah tepat setelah "Rp". Ukuran huruf dikecilkan
+  // mengikuti panjang teks, dan pemenggalan baris dimatikan.
+  const teks = String(value ?? "");
+  const ukuran =
+    teks.length > 19 ? "text-lg" : teks.length > 15 ? "text-xl" : "text-2xl";
   const toneMap = {
     slate: "text-slate-800",
     emerald: "text-emerald-600",
@@ -2991,9 +3003,11 @@ function SummaryCard({ label, value, tone, icon: Icon }) {
   return (
     <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm hover:shadow-md transition-shadow">
       <p className="text-xs uppercase tracking-wide text-slate-400 font-semibold">{label}</p>
-      <div className="flex items-center gap-2 mt-1.5">
-        {Icon && <Icon className={`w-5 h-5 ${toneMap[tone]}`} />}
-        <p className={`text-2xl font-bold ${toneMap[tone]}`}>{value}</p>
+      <div className="flex items-center gap-2 mt-1.5 min-w-0">
+        {Icon && <Icon className={`w-5 h-5 shrink-0 ${toneMap[tone]}`} />}
+        <p className={`${ukuran} font-bold whitespace-nowrap tabular-nums ${toneMap[tone]}`}>
+          {value}
+        </p>
       </div>
     </div>
   );
@@ -5125,7 +5139,7 @@ function QualityDashboard({ flashToast }) {
     const rows = [
       ["Total Realisasi", pharmaMetrics.totalRealisasi, kosmetikMetrics.totalRealisasi, combinedRealisasiXl, "money"],
       ["% Terpakai YTD (Anggaran vs Realisasi)", pharmaMetrics.pctTerpakaiYTD, kosmetikMetrics.pctTerpakaiYTD, avgPctXl, "pct"],
-      ["Rasio Realisasi thd Net Sales", pharmaMetrics.ratioYTD, kosmetikMetrics.ratioYTD, avgRatioXl, "pct2"],
+      ["Rasio Realisasi terhadap Net Sales", pharmaMetrics.ratioYTD, kosmetikMetrics.ratioYTD, avgRatioXl, "pct2"],
       ["Penghematan", pharmaMetrics.penghematanYTD, kosmetikMetrics.penghematanYTD, avgPenghematanXl, "pct"],
     ];
     const aoa = [
@@ -5183,7 +5197,7 @@ function QualityDashboard({ flashToast }) {
       const rows = [
         ["Total Realisasi", idr(pharmaMetrics.totalRealisasi), idr(kosmetikMetrics.totalRealisasi), idr(combinedRealisasiPdf)],
         ["% Terpakai YTD", `${pharmaMetrics.pctTerpakaiYTD.toFixed(1)}%`, `${kosmetikMetrics.pctTerpakaiYTD.toFixed(1)}%`, `${avgPctPdf.toFixed(1)}%`],
-        ["Rasio Realisasi thd Net Sales", `${pharmaMetrics.ratioYTD.toFixed(2)}%`, `${kosmetikMetrics.ratioYTD.toFixed(2)}%`, `${avgRatioPdf.toFixed(2)}%`],
+        ["Rasio Realisasi terhadap Net Sales", `${pharmaMetrics.ratioYTD.toFixed(2)}%`, `${kosmetikMetrics.ratioYTD.toFixed(2)}%`, `${avgRatioPdf.toFixed(2)}%`],
         ["Penghematan", `${pharmaMetrics.penghematanYTD.toFixed(1)}%`, `${kosmetikMetrics.penghematanYTD.toFixed(1)}%`, `${avgPenghematanPdf.toFixed(1)}%`],
       ];
 
@@ -5268,7 +5282,7 @@ function QualityDashboard({ flashToast }) {
       const chartW2 = (pageW - marginX * 2 - 8) / 3;
       const chartH2 = 34;
       drawSingleBarPair(marginX, chartW2, chartH2, "% Terpakai YTD", pharmaMetrics.pctTerpakaiYTD, kosmetikMetrics.pctTerpakaiYTD);
-      drawSingleBarPair(marginX + chartW2 + 4, chartW2, chartH2, "Rasio thd Net Sales", pharmaMetrics.ratioYTD, kosmetikMetrics.ratioYTD);
+      drawSingleBarPair(marginX + chartW2 + 4, chartW2, chartH2, "Rasio Realisasi terhadap Net Sales", pharmaMetrics.ratioYTD, kosmetikMetrics.ratioYTD);
       drawSingleBarPair(marginX + (chartW2 + 4) * 2, chartW2, chartH2, "Penghematan", pharmaMetrics.penghematanYTD, kosmetikMetrics.penghematanYTD);
 
       doc.save(`Ringkasan_Eksekutif_QualityOperational_${qualityYear}.pdf`);
@@ -5409,7 +5423,7 @@ function QualityDashboard({ flashToast }) {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
-            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2">Rasio Realisasi thd Net Sales</p>
+            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2">Rasio Realisasi terhadap Net Sales</p>
             <div style={{ width: "100%", height: 180 }}>
               <ResponsiveContainer>
                 <ComposedChart
@@ -5473,7 +5487,7 @@ function QualityDashboard({ flashToast }) {
                 <span className="font-bold text-slate-800">{d.data.pctTerpakaiYTD.toFixed(1)}%</span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-sm text-slate-500">Rasio Realisasi thd Net Sales</span>
+                <span className="text-sm text-slate-500">Rasio Realisasi terhadap Net Sales</span>
                 <span className="font-bold text-slate-800">{d.data.ratioYTD.toFixed(2)}%</span>
               </div>
               <div className="flex items-center justify-between">
@@ -5495,7 +5509,7 @@ function QualityDashboard({ flashToast }) {
             <p className="text-2xl font-bold text-teal-800 mt-1">{avgPctTerpakaiYTD.toFixed(1)}%</p>
           </div>
           <div className="bg-teal-50 rounded-xl p-4">
-            <p className="text-xs text-teal-700 font-semibold uppercase tracking-wide">Rasio Realisasi thd Net Sales</p>
+            <p className="text-xs text-teal-700 font-semibold uppercase tracking-wide">Rasio Realisasi terhadap Net Sales</p>
             <p className="text-2xl font-bold text-teal-800 mt-1">{avgRatioYTD.toFixed(2)}%</p>
           </div>
           <div className="bg-teal-50 rounded-xl p-4">

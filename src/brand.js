@@ -40,7 +40,9 @@ export const BRAND = {
     {
       id: "pharma",
       label: "Manufacturing",
+      labelEn: "Manufacturing",
       desc: "Anggaran, pembelian, dan request untuk bagian Manufacturing.",
+      descEn: "Budget, purchasing, and requests for Manufacturing.",
       icon: Factory,
       color: "teal",
       rc: "4211",
@@ -48,7 +50,9 @@ export const BRAND = {
     {
       id: "kosmetik",
       label: "Packaging",
+      labelEn: "Packaging",
       desc: "Anggaran, pembelian, dan request untuk bagian Packaging.",
+      descEn: "Budget, purchasing, and requests for Packaging.",
       icon: Package,
       color: "violet",
       rc: "4212",
@@ -56,7 +60,9 @@ export const BRAND = {
     {
       id: "quality",
       label: "Division Overview",
+      labelEn: "Division Overview",
       desc: "Ringkasan & perbandingan kinerja kedua bagian.",
+      descEn: "Combined overview and comparison of both areas.",
       icon: LayoutDashboard,
       color: "amber",
       rc: "",
