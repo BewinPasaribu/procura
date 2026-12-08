@@ -2514,7 +2514,10 @@ export default function BudgetTracker() {
                       if (e.target.value === "__add__") { setShowAddYear(true); return; }
                       setCurrentYear(parseInt(e.target.value, 10));
                     }}
-                    className="appearance-none bg-slate-800 border border-slate-700 text-slate-50 rounded-lg pl-3 sm:pl-4 pr-8 sm:pr-9 py-1.5 sm:py-2 text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-teal-500 cursor-pointer"
+                    // Lebar dipatok. Tanpa ini, lebar select mengikuti pilihan terpanjang di
+                    // dalamnya ("+ Tambah tahun..." vs "+ Add year..."), sehingga baris
+                    // kendali bergeser — bahkan turun ke baris kedua — saat bahasa diganti.
+                    className="w-24 sm:w-28 appearance-none bg-slate-800 border border-slate-700 text-slate-50 rounded-lg pl-3 sm:pl-4 pr-8 sm:pr-9 py-1.5 sm:py-2 text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-teal-500 cursor-pointer"
                   >
                     {years.map((y) => <option key={y} value={y}>{y}</option>)}
                     <option value="__add__">{t("+ Tambah tahun...")}</option>
@@ -2522,7 +2525,7 @@ export default function BudgetTracker() {
                   <ChevronDown className="w-4 h-4 absolute right-2 sm:right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400" />
                 </div>
                 <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-                  <SaklarBahasa />
+                  <SaklarBahasa ringkas />
                   <button
                     onClick={exportExcel}
                     title={t("Export Excel")}

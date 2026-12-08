@@ -133,7 +133,14 @@ export const DAFTAR_BAHASA = [
   { kode: "en", nama: "English", pendek: "EN", bendera: "\u{1F1EC}\u{1F1E7}" },
 ];
 
-export function SaklarBahasa({ gelap = true }) {
+/**
+ * `ringkas` menampilkan kode dua huruf (ID/EN) menggantikan nama lengkap.
+ * Dipakai di kepala halaman: "Bahasa Indonesia" jauh lebih lebar daripada
+ * "English", dan selisihnya membuat baris kendali turun ke baris kedua saat
+ * bahasa diganti, sehingga seluruh isi halaman ikut melompat. Kode dua huruf
+ * lebarnya selalu sama, jadi tata letaknya diam.
+ */
+export function SaklarBahasa({ gelap = true, ringkas = false }) {
   const { lang, setLang } = useBahasa();
   const [buka, setBuka] = useState(false);
   const wadah = useRef(null);
@@ -177,9 +184,14 @@ export function SaklarBahasa({ gelap = true }) {
         aria-label={lang === "en" ? "Change language" : "Ganti bahasa"}
         className={`flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-xs font-semibold transition-colors ${gayaTombol}`}
       >
-        <span aria-hidden="true">{terpilih.bendera}</span>
-        <span className="hidden sm:inline">{terpilih.nama}</span>
-        <span className="sm:hidden">{terpilih.pendek}</span>
+        {/* Lebar bendera dipatok: emoji bendera tiap negara tidak sama lebarnya,
+            dan selisih beberapa piksel itu ikut menggeser tombol di sebelahnya. */}
+        <span aria-hidden="true" className="inline-block w-[1.15em] text-center leading-none">
+          {terpilih.bendera}
+        </span>
+        <span className={ringkas ? "inline-block w-[1.7em] text-center" : ""}>
+          {ringkas ? terpilih.pendek : terpilih.nama}
+        </span>
         <ChevronDown className={`w-3.5 h-3.5 transition-transform ${buka ? "rotate-180" : ""}`} />
       </button>
 
