@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { resetDemo } from "../storage/demoAdapter";
+import { useBahasa } from "../i18n";
 
 /**
  * Keterangan kecil di pojok layar: memberi tahu pengunjung bahwa isinya data
@@ -8,6 +9,8 @@ import { resetDemo } from "../storage/demoAdapter";
  * versi yang dipakai sungguhan.
  */
 export default function DemoBanner() {
+  const { lang } = useBahasa();
+  const en = lang === "en";
   const [sibuk, setSibuk] = useState(false);
   const [tampil, setTampil] = useState(true);
   if (!tampil) return null;
@@ -20,8 +23,9 @@ export default function DemoBanner() {
         </span>
         <div className="flex-1">
           <p className="text-slate-300">
-            Seluruh isinya data contoh. Silakan ubah apa saja — tersimpan di
-            browser ini saja, tidak terkirim ke mana pun.
+            {en
+              ? "Everything here is sample data. Change anything you like — it stays in this browser and is never sent anywhere."
+              : "Seluruh isinya data contoh. Silakan ubah apa saja — tersimpan di browser ini saja, tidak terkirim ke mana pun."}
           </p>
           <div className="mt-2 flex items-center gap-3">
             <button
@@ -33,13 +37,13 @@ export default function DemoBanner() {
               disabled={sibuk}
               className="rounded-md bg-teal-500 px-2.5 py-1 text-[11px] font-semibold text-slate-900 hover:bg-teal-400 disabled:opacity-60"
             >
-              {sibuk ? "Memuat..." : "Muat ulang data contoh"}
+              {sibuk ? (en ? "Loading..." : "Memuat...") : en ? "Reload sample data" : "Muat ulang data contoh"}
             </button>
             <button
               onClick={() => setTampil(false)}
               className="text-slate-400 hover:text-slate-200"
             >
-              Tutup
+              {en ? "Close" : "Tutup"}
             </button>
           </div>
         </div>

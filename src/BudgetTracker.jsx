@@ -515,7 +515,7 @@ const DEFAULT_SETTINGS = {
 
 // Daftar departemen dan kode RC-nya berasal dari brand.js, supaya identitas
 // perusahaan tidak tertanam di kode aplikasi.
-const DEPARTMENTS = BRAND.departments.map(({ id, label }) => ({ id, label }));
+const DEPARTMENTS = BRAND.departments.map(({ id, label, labelEn }) => ({ id, label, labelEn }));
 
 // Kode RC yang terisi otomatis di kop form usulan budget kalau kolom RC di
 // pengaturan dibiarkan kosong.
@@ -605,7 +605,7 @@ function DepartmentLandingScreen({ onSelect }) {
         </div>
 
         <p className="text-center text-xs text-slate-400 mt-8">
-          Pilihan kamu akan diingat untuk kunjungan berikutnya — bisa diganti kapan saja lewat tombol departemen di header.
+          {t("Pilihan kamu akan diingat untuk kunjungan berikutnya — bisa diganti kapan saja lewat tombol departemen di header.")}
         </p>
       </div>
     </div>
@@ -619,6 +619,7 @@ function DepartmentLandingScreen({ onSelect }) {
 // dokumen terpisah `{dep}::stock-issues` agar tidak bentrok dengan aplikasi utama.
 // ============================================================
 function OperatorIssuePage({ dep }) {
+  const { t } = useBahasa();
   const depInfo = DEPARTMENTS.find((d) => d.id === dep);
   const [loading, setLoading] = useState(true);
   const [levels, setLevels] = useState([]);
@@ -725,7 +726,7 @@ function OperatorIssuePage({ dep }) {
         <div className="max-w-2xl mx-auto px-4 sm:px-6 py-4 flex items-center gap-3">
           <img src={BRAND.logo} alt="" className="w-9 h-9 rounded-lg bg-white p-1 shrink-0" />
           <div>
-            <h1 className="font-bold text-lg leading-tight">Ambil Barang</h1>
+            <h1 className="font-bold text-lg leading-tight">{t("Ambil Barang")}</h1>
             <p className="text-xs text-slate-400">{depInfo ? depInfo.label : dep}</p>
           </div>
         </div>
@@ -734,23 +735,23 @@ function OperatorIssuePage({ dep }) {
       <main className="max-w-2xl mx-auto px-4 sm:px-6 py-6 space-y-4">
         {loading ? (
           <div className="flex items-center justify-center gap-3 text-slate-500 py-20">
-            <Loader2 className="w-5 h-5 animate-spin" /> <span className="font-medium">Memuat daftar barang...</span>
+            <Loader2 className="w-5 h-5 animate-spin" /> <span className="font-medium">{t("Memuat daftar barang...")}</span>
           </div>
         ) : error ? (
           <div className="bg-white border border-amber-200 rounded-2xl p-5 text-center">
             <AlertTriangle className="w-7 h-7 text-amber-500 mx-auto mb-2" />
             <p className="text-sm text-slate-600">{error}</p>
             <button onClick={() => window.location.reload()}
-              className="mt-4 bg-slate-900 text-white text-sm font-semibold px-4 py-2 rounded-lg">Coba Lagi</button>
+              className="mt-4 bg-slate-900 text-white text-sm font-semibold px-4 py-2 rounded-lg">{t("Coba Lagi")}</button>
           </div>
         ) : (
           <>
             <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
               <div>
-                <label className="block text-xs font-semibold text-slate-500 mb-1.5">Barang yang diambil</label>
+                <label className="block text-xs font-semibold text-slate-500 mb-1.5">{t("Barang yang diambil")}</label>
                 <select value={form.key} onChange={(e) => setForm({ ...form, key: e.target.value, qty: "" })}
                   className="w-full border border-slate-200 rounded-lg px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-500">
-                  <option value="">— Pilih barang —</option>
+                  <option value="">{t("— Pilih barang —")}</option>
                   {levels.map((r) => (
                     <option key={r.key} value={r.key} disabled={r.onHand <= 0}>
                       {r.name} ({r.onHand <= 0 ? "stok habis" : `sisa ${r.onHand} ${r.unit}`})
@@ -776,16 +777,16 @@ function OperatorIssuePage({ dep }) {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-500 mb-1.5">Nama pengambil</label>
+                <label className="block text-xs font-semibold text-slate-500 mb-1.5">{t("Nama pengambil")}</label>
                 <input value={form.party} onChange={(e) => setForm({ ...form, party: e.target.value })}
-                  placeholder="Nama Anda"
+                  placeholder={t("Nama Anda")}
                   className="w-full border border-slate-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-500 mb-1.5">Keperluan (opsional)</label>
+                <label className="block text-xs font-semibold text-slate-500 mb-1.5">{t("Keperluan (opsional)")}</label>
                 <input value={form.note} onChange={(e) => setForm({ ...form, note: e.target.value })}
-                  placeholder="Mis. pemakaian ruang kemas"
+                  placeholder={t("Mis. pemakaian ruang kemas")}
                   className="w-full border border-slate-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
               </div>
 
@@ -802,7 +803,7 @@ function OperatorIssuePage({ dep }) {
             {recent.length > 0 && (
               <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
                 <div className="px-4 py-3 bg-slate-50 border-b border-slate-100">
-                  <h2 className="font-bold text-slate-800 text-sm">Pengambilan Terakhir</h2>
+                  <h2 className="font-bold text-slate-800 text-sm">{t("Pengambilan Terakhir")}</h2>
                 </div>
                 <ul className="divide-y divide-slate-100">
                   {recent.map((r) => (
@@ -821,8 +822,8 @@ function OperatorIssuePage({ dep }) {
             )}
 
             <p className="text-xs text-slate-400 text-center px-4">
-              Halaman ini khusus untuk mencatat pengambilan barang. Kalau ada barang yang salah catat,
-              hubungi admin — pembetulan dilakukan dari aplikasi utama.
+              {t("Halaman ini khusus untuk mencatat pengambilan barang. Kalau ada barang yang salah catat, hubungi admin — pembetulan dilakukan dari aplikasi utama.")}
+
             </p>
           </>
         )}
@@ -847,7 +848,7 @@ function bacaRuteOperator() {
 }
 
 export default function BudgetTracker() {
-  const { t } = useBahasa();
+  const { t, lang } = useBahasa();
   const [ruteOperator, setRuteOperator] = useState(bacaRuteOperator);
   useEffect(() => {
     const onHash = () => setRuteOperator(bacaRuteOperator());
@@ -1450,7 +1451,7 @@ export default function BudgetTracker() {
     const qty = num(draft.qty);
     const name = (draft.name || "").trim();
     if (!name) { flashToast("Nama barang belum diisi"); return false; }
-    if (qty <= 0) { flashToast("Jumlah harus lebih dari 0"); return false; }
+    if (qty <= 0) { flashToast(t("Jumlah harus lebih dari 0")); return false; }
     setStock((prev) => {
       const { items, item } = ensureStockItem(prev.items || [], name, draft.unit);
       const mv = {
@@ -2455,16 +2456,16 @@ export default function BudgetTracker() {
               <button
                 onClick={() => setShowDeptMenu((s) => !s)}
                 className="flex items-center gap-1.5 sm:gap-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white text-xs sm:text-sm font-bold px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-lg transition-colors max-w-[150px] sm:max-w-none"
-                title="Ganti departemen"
+                title={t("Ganti departemen")}
               >
-                <span className="truncate">{(DEPARTMENTS.find((d) => d.id === department) || {}).label}</span>
+                <span className="truncate">{pilih(lang, (DEPARTMENTS.find((d) => d.id === department) || {}).label, (DEPARTMENTS.find((d) => d.id === department) || {}).labelEn)}</span>
                 <ChevronDown className={`w-4 h-4 text-teal-400 shrink-0 transition-transform ${showDeptMenu ? "rotate-180" : ""}`} />
               </button>
 
               {showDeptMenu && (() => {
                 const menuItems = (
                   <>
-                    <p className="px-3.5 py-1.5 text-[10px] font-bold text-slate-400 uppercase tracking-wide">Pilih Departemen</p>
+                    <p className="px-3.5 py-1.5 text-[10px] font-bold text-slate-400 uppercase tracking-wide">{t("Pilih Departemen")}</p>
                     {DEPARTMENTS.map((d) => (
                       <button
                         key={d.id}
@@ -2473,7 +2474,7 @@ export default function BudgetTracker() {
                           department === d.id ? "bg-teal-50 text-teal-700" : "text-slate-700 hover:bg-slate-50"
                         }`}
                       >
-                        {d.label}
+                        {pilih(lang, d.label, d.labelEn)}
                         {department === d.id && <CheckCircle2 className="w-4 h-4 text-teal-600 shrink-0" />}
                       </button>
                     ))}
@@ -2482,7 +2483,8 @@ export default function BudgetTracker() {
                         onClick={() => { goToLandingScreen(); setShowDeptMenu(false); }}
                         className="w-full text-left px-3.5 py-2.5 text-xs font-semibold text-slate-400 hover:bg-slate-50 hover:text-slate-600"
                       >
-                        ← Tampilkan halaman Pilih Departemen
+                        {t("← Tampilkan halaman Pilih Departemen")}
+
                       </button>
                     </div>
                   </>
@@ -2531,12 +2533,12 @@ export default function BudgetTracker() {
                     title={t("Export Excel")}
                     className="flex items-center gap-1.5 sm:gap-2 bg-teal-600 hover:bg-teal-500 transition-colors text-white text-xs sm:text-sm font-semibold px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-lg shadow-sm shadow-teal-900/30"
                   >
-                    <Download className="w-4 h-4 shrink-0" /> <span className="hidden sm:inline">Export Excel</span>
+                    <Download className="w-4 h-4 shrink-0" /> <span className="hidden sm:inline">{t("Export Excel")}</span>
                   </button>
                   <button
                     onClick={exportPDF}
                     disabled={pdfLoading}
-                    title="Export PDF"
+                    title={t("Export PDF")}
                     className="flex items-center gap-1.5 sm:gap-2 bg-slate-700 hover:bg-slate-600 disabled:opacity-60 disabled:cursor-wait transition-colors text-white text-xs sm:text-sm font-semibold px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-lg shadow-sm"
                   >
                     {pdfLoading ? <Loader2 className="w-4 h-4 animate-spin shrink-0" /> : <FileText className="w-4 h-4 shrink-0" />}
@@ -2742,7 +2744,7 @@ export default function BudgetTracker() {
 // DASHBOARD TAB
 // ============================================================
 function DashboardTab({ monthlyData, statusStyles, yearBudgetTotal, yearActualTotal, yearNetSalesTotal, yearRatio, yearSavingPct, yearPctTerpakaiYTD, effectiveCutoff, settings, setSettings, currentYear, receivedCount, pendingCount, travelBudgetTotal, travelUsedTotal, travelRemaining, travelPctUsed, travelTripCount, stockLevels, stockAlerts, stockNeedOrderCount, stockItemCount, goToStock }) {
-  const { t } = useBahasa();
+  const { t, tf } = useBahasa();
   const [showSettings, setShowSettings] = useState(false);
   const now = new Date();
   const isCurrentYear = now.getFullYear() === currentYear;
@@ -2750,9 +2752,9 @@ function DashboardTab({ monthlyData, statusStyles, yearBudgetTotal, yearActualTo
 
   const overallStatus = yearActualTotal === 0 ? "green" : (yearSavingPct < 0 ? "red" : (yearSavingPct < 100 - settings.redPct ? "yellow" : "green"));
   const insight = yearBudgetTotal === 0
-    ? "Belum ada anggaran diinput untuk tahun ini — mulai isi di tab Anggaran ya."
+    ? t("Belum ada anggaran diinput untuk tahun ini — mulai isi di tab Anggaran ya.")
     : yearSavingPct >= 0
-      ? `Kabar baik! Sejauh ini (s/d ${monthName(effectiveCutoff)}) pengeluaran masih hemat ${yearSavingPct.toFixed(1)}% dari anggaran tahun berjalan.`
+      ? tf("Kabar baik! Sejauh ini (s/d {bulan}) pengeluaran masih hemat {persen}% dari anggaran tahun berjalan.", { bulan: monthName(effectiveCutoff), persen: yearSavingPct.toFixed(1) })
       : `Perhatian, pengeluaran s/d ${monthName(effectiveCutoff)} sudah melebihi anggaran sebesar ${Math.abs(yearSavingPct).toFixed(1)}% — perlu ditinjau.`;
 
   return (
@@ -2767,7 +2769,7 @@ function DashboardTab({ monthlyData, statusStyles, yearBudgetTotal, yearActualTo
           {overallStatus === "red" ? <XCircle className="w-6 h-6 text-white" /> : overallStatus === "yellow" ? <AlertTriangle className="w-6 h-6 text-white" /> : <CheckCircle2 className="w-6 h-6 text-white" />}
         </div>
         <div>
-          <p className="font-bold text-slate-800">Halo! Begini ringkasan anggaran produksi tahun {currentYear}</p>
+          <p className="font-bold text-slate-800">{tf("Halo! Begini ringkasan anggaran produksi tahun {tahun}", { tahun: currentYear })}</p>
           <p className="text-sm text-slate-600 mt-0.5">{insight}</p>
         </div>
       </div>
@@ -2785,13 +2787,13 @@ function DashboardTab({ monthlyData, statusStyles, yearBudgetTotal, yearActualTo
         />
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <SummaryCard label={`% Terpakai YTD (s/d ${monthName(effectiveCutoff)})`} value={`${yearPctTerpakaiYTD.toFixed(1)}%`} tone="slate" />
+        <SummaryCard label={tf("% Terpakai YTD (s/d {bulan})", { bulan: monthName(effectiveCutoff) })} value={`${yearPctTerpakaiYTD.toFixed(1)}%`} tone="slate" />
         <SummaryCard label={t("Rasio Realisasi terhadap Net Sales (YTD)")} value={`${yearRatio.toFixed(2)}%`} tone="slate" />
-        <SummaryCard label="Barang Diterima" value={receivedCount} tone="emerald" icon={PackageCheck} />
-        <SummaryCard label="Menunggu Receipt" value={pendingCount} tone="amber" icon={Clock} />
+        <SummaryCard label={t("Barang Diterima")} value={receivedCount} tone="emerald" icon={PackageCheck} />
+        <SummaryCard label={t("Menunggu Receipt")} value={pendingCount} tone="amber" icon={Clock} />
       </div>
       <p className="text-xs text-slate-400 -mt-2">
-        Catatan: "Total Anggaran" & "Total Net Sales" di atas adalah jumlah 1 tahun penuh (Jan-Des). Metrik berlabel "YTD" hanya menghitung bulan yang sudah berjalan (s/d {monthName(effectiveCutoff)} — dihitung otomatis dari tanggal hari ini), supaya bulan yang belum terjadi tidak ikut menggeser hasilnya. Semua angka di atas sudah termasuk Perjalanan Dinas (anggaran tahunannya dibagi rata 12 bulan); Forecast tetap tidak memakainya.
+        {tf("Catatan: Total Anggaran & Total Net Sales di atas adalah jumlah 1 tahun penuh (Jan-Des). Metrik berlabel YTD hanya menghitung bulan yang sudah berjalan (s/d {bulan} — dihitung otomatis dari tanggal hari ini), supaya bulan yang belum terjadi tidak ikut menggeser hasilnya. Semua angka di atas sudah termasuk Perjalanan Dinas (anggaran tahunannya dibagi rata 12 bulan); Forecast tetap tidak memakainya.", { bulan: monthName(effectiveCutoff) })}
       </p>
 
       {/* ---------- PERJALANAN DINAS (pos anggaran terpisah) ---------- */}
@@ -2802,32 +2804,32 @@ function DashboardTab({ monthlyData, statusStyles, yearBudgetTotal, yearActualTo
               <Plane className="w-5 h-5 text-indigo-600" />
             </div>
             <div>
-              <h3 className="font-bold text-slate-800">Perjalanan Dinas {currentYear}</h3>
-              <p className="text-xs text-slate-400">Sudah termasuk dalam Total Anggaran & Total Realisasi di atas — rincian per perjalanan ada di tab Perjalanan Dinas</p>
+              <h3 className="font-bold text-slate-800">{tf("Perjalanan Dinas {tahun}", { tahun: currentYear })}</h3>
+              <p className="text-xs text-slate-400">{t("Sudah termasuk dalam Total Anggaran & Total Realisasi di atas — rincian per perjalanan ada di tab Perjalanan Dinas")}</p>
             </div>
           </div>
           <span className="flex items-center gap-1 bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-semibold px-2.5 py-1 rounded-full">
-            {travelTripCount} perjalanan
+            {tf("{jumlah} perjalanan", { jumlah: travelTripCount })}
           </span>
         </div>
 
         {travelBudgetTotal === 0 && travelUsedTotal === 0 ? (
           <p className="text-sm text-slate-400 bg-slate-50 rounded-lg px-4 py-6 text-center">
-            Anggaran perjalanan dinas belum diisi. Isi di tab <b className="text-slate-600">Anggaran</b>, lalu catat pengeluarannya di tab <b className="text-slate-600">Pembelian</b>.
+            {t("Anggaran perjalanan dinas belum diisi. Isi di tab Anggaran, lalu catat pengeluarannya di tab Pembelian.")}
           </p>
         ) : (
           <>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
-              <SummaryCard label="Anggaran Dinas (1 Tahun)" value={idr(travelBudgetTotal)} tone="slate" />
-              <SummaryCard label="Terpakai" value={idr(travelUsedTotal)} tone="slate" icon={Plane} />
+              <SummaryCard label={t("Anggaran Dinas (1 Tahun)")} value={idr(travelBudgetTotal)} tone="slate" />
+              <SummaryCard label={t("Terpakai")} value={idr(travelUsedTotal)} tone="slate" icon={Plane} />
               <SummaryCard
-                label={travelRemaining < 0 ? "Melebihi Anggaran" : "Sisa Anggaran"}
+                label={t(travelRemaining < 0 ? "Melebihi Anggaran" : "Sisa Anggaran")}
                 value={idr(Math.abs(travelRemaining))}
                 tone={travelRemaining < 0 ? "red" : "emerald"}
                 icon={travelRemaining < 0 ? TrendingUp : TrendingDown}
               />
               <SummaryCard
-                label="% Anggaran Dinas Terpakai"
+                label={t("% Anggaran Dinas Terpakai")}
                 value={`${travelPctUsed.toFixed(1)}%`}
                 tone={travelPctUsed >= 100 ? "red" : travelPctUsed >= 80 ? "amber" : "slate"}
               />
@@ -2855,26 +2857,27 @@ function DashboardTab({ monthlyData, statusStyles, yearBudgetTotal, yearActualTo
               <Boxes className={`w-5 h-5 ${stockNeedOrderCount > 0 ? "text-amber-700" : "text-teal-700"}`} />
             </span>
             <div>
-              <h3 className="font-bold text-slate-800">Monitoring Stok</h3>
-              <p className="text-xs text-slate-400">Berjalan lintas tahun — rinciannya ada di tab Stok</p>
+              <h3 className="font-bold text-slate-800">{t("Monitoring Stok")}</h3>
+              <p className="text-xs text-slate-400">{t("Berjalan lintas tahun — rinciannya ada di tab Stok")}</p>
             </div>
           </div>
           <button onClick={goToStock} className="text-xs font-semibold text-teal-700 hover:text-teal-600 shrink-0">
-            Buka tab Stok →
+            {t("Buka tab Stok →")}
+
           </button>
         </div>
 
         {stockItemCount === 0 ? (
           <p className="text-sm text-slate-500 bg-white border border-slate-200 rounded-xl px-3 py-2.5">
-            Belum ada barang di stok. Buka tab <b>Stok</b> lalu terima barang dari daftar pembelian untuk mulai memantau.
+            {t("Belum ada barang di stok. Buka tab Stok lalu terima barang dari daftar pembelian untuk mulai memantau.")}
           </p>
         ) : (
           <>
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-              <SummaryCard label="Jenis Barang" value={String(stockItemCount)} tone="slate" />
-              <SummaryCard label="Stok Aman" value={String(stockLevels.filter((r) => r.status === "aman").length)} tone="emerald" />
-              <SummaryCard label="Perlu Order" value={String(stockLevels.filter((r) => r.status === "order").length)} tone="amber" />
-              <SummaryCard label="Habis" value={String(stockLevels.filter((r) => r.status === "habis" || r.status === "minus").length)} tone="red" />
+              <SummaryCard label={t("Jenis Barang")} value={String(stockItemCount)} tone="slate" />
+              <SummaryCard label={t("Stok Aman")} value={String(stockLevels.filter((r) => r.status === "aman").length)} tone="emerald" />
+              <SummaryCard label={t("Perlu Order")} value={String(stockLevels.filter((r) => r.status === "order").length)} tone="amber" />
+              <SummaryCard label={t("Habis")} value={String(stockLevels.filter((r) => r.status === "habis" || r.status === "minus").length)} tone="red" />
             </div>
             {stockAlerts.length > 0 && (
               <div className="mt-4">
@@ -2886,7 +2889,8 @@ function DashboardTab({ monthlyData, statusStyles, yearBudgetTotal, yearActualTo
                     <div key={r.id} className="bg-white border border-amber-200 rounded-xl px-3 py-2">
                       <p className="font-semibold text-slate-800 text-sm leading-tight">{r.name}</p>
                       <p className="text-xs text-slate-500 mt-0.5">
-                        Sisa <b className={r.onHand <= 0 ? "text-red-600" : "text-amber-700"}>{r.onHand} {r.unit}</b>
+                        {t("Sisa")}
+ <b className={r.onHand <= 0 ? "text-red-600" : "text-amber-700"}>{r.onHand} {r.unit}</b>
                         {r.minStock > 0 && <> · min {r.minStock}</>}
                       </p>
                     </div>
@@ -2904,36 +2908,36 @@ function DashboardTab({ monthlyData, statusStyles, yearBudgetTotal, yearActualTo
       {/* Threshold & signer settings */}
       <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
         <button onClick={() => setShowSettings((s) => !s)} className="text-sm font-semibold text-slate-600 flex items-center gap-1.5">
-          <AlertCircle className="w-4 h-4" /> Atur ambang batas alert & penandatangan laporan {showSettings ? "▲" : "▼"}
+          <AlertCircle className="w-4 h-4" /> {t("Atur ambang batas alert & penandatangan laporan")} {showSettings ? "▲" : "▼"}
         </button>
         {showSettings && (
           <div className="mt-3 space-y-4 text-sm">
             <div className="flex flex-wrap gap-6">
               <label className="flex items-center gap-2">
-                <span className="text-amber-700 font-semibold">🟡 Kuning mulai dari</span>
+                <span className="text-amber-700 font-semibold">{t("🟡 Kuning mulai dari")}</span>
                 <input type="number" value={settings.yellowPct} onChange={(e) => setSettings({ ...settings, yellowPct: num(e.target.value) })} className="w-16 border border-slate-300 rounded px-2 py-1" />
                 <span className="text-slate-500">%</span>
               </label>
               <label className="flex items-center gap-2">
-                <span className="text-red-700 font-semibold">🔴 Merah mulai dari</span>
+                <span className="text-red-700 font-semibold">{t("🔴 Merah mulai dari")}</span>
                 <input type="number" value={settings.redPct} onChange={(e) => setSettings({ ...settings, redPct: num(e.target.value) })} className="w-16 border border-slate-300 rounded px-2 py-1" />
                 <span className="text-slate-500">%</span>
               </label>
-              <p className="text-slate-400 text-xs self-center">dari persentase pemakaian anggaran bulanan</p>
+              <p className="text-slate-400 text-xs self-center">{t("dari persentase pemakaian anggaran bulanan")}</p>
             </div>
             <div className="pt-3 border-t border-slate-100">
-              <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2">Jabatan penandatangan (untuk laporan Excel & PDF)</p>
+              <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2">{t("Jabatan penandatangan (untuk laporan Excel & PDF)")}</p>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <label className="block">
-                  <span className="text-xs text-slate-500">Dibuat Oleh</span>
+                  <span className="text-xs text-slate-500">{t("Dibuat Oleh")}</span>
                   <input value={settings.signers?.dibuat || ""} onChange={(e) => setSettings({ ...settings, signers: { ...settings.signers, dibuat: e.target.value } })} className="w-full border border-slate-300 rounded px-2 py-1.5 mt-0.5" />
                 </label>
                 <label className="block">
-                  <span className="text-xs text-slate-500">Diketahui Oleh</span>
+                  <span className="text-xs text-slate-500">{t("Diketahui Oleh")}</span>
                   <input value={settings.signers?.diketahui || ""} onChange={(e) => setSettings({ ...settings, signers: { ...settings.signers, diketahui: e.target.value } })} className="w-full border border-slate-300 rounded px-2 py-1.5 mt-0.5" />
                 </label>
                 <label className="block">
-                  <span className="text-xs text-slate-500">Disetujui Oleh</span>
+                  <span className="text-xs text-slate-500">{t("Disetujui Oleh")}</span>
                   <input value={settings.signers?.disetujui || ""} onChange={(e) => setSettings({ ...settings, signers: { ...settings.signers, disetujui: e.target.value } })} className="w-full border border-slate-300 rounded px-2 py-1.5 mt-0.5" />
                 </label>
               </div>
@@ -2944,14 +2948,14 @@ function DashboardTab({ monthlyData, statusStyles, yearBudgetTotal, yearActualTo
 
       {/* Monthly trend chart — professional overview */}
       <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
-        <h2 className="font-bold text-slate-800 mb-1">Tren Anggaran, Realisasi & Net Sales</h2>
-        <p className="text-xs text-slate-400 mb-4">Perbandingan bulanan sepanjang tahun {currentYear}</p>
+        <h2 className="font-bold text-slate-800 mb-1">{t("Tren Anggaran, Realisasi & Net Sales")}</h2>
+        <p className="text-xs text-slate-400 mb-4">{tf("Perbandingan bulanan sepanjang tahun {tahun}", { tahun: currentYear })}</p>
         <MonthlyTrendChart monthlyData={monthlyData} />
       </div>
 
       {/* Monthly cards grid — friendlier signature element */}
       <div>
-        <h2 className="font-bold text-slate-800 mb-3">Realisasi vs Anggaran per Bulan</h2>
+        <h2 className="font-bold text-slate-800 mb-3">{t("Realisasi vs Anggaran per Bulan")}</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {monthlyData.map((m) => {
             const style = statusStyles[m.status];
@@ -2963,7 +2967,7 @@ function DashboardTab({ monthlyData, statusStyles, yearBudgetTotal, yearActualTo
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center gap-1.5">
                     <span className="font-bold text-slate-800">{m.month}</span>
-                    {isNow && <span className="text-[10px] font-bold text-teal-600 bg-teal-50 px-1.5 py-0.5 rounded-full">BULAN INI</span>}
+                    {isNow && <span className="text-[10px] font-bold text-teal-600 bg-teal-50 px-1.5 py-0.5 rounded-full">{t("BULAN INI")}</span>}
                   </div>
                   <StatusIcon className={`w-5 h-5 ${style.iconColor}`} />
                 </div>
@@ -2972,12 +2976,12 @@ function DashboardTab({ monthlyData, statusStyles, yearBudgetTotal, yearActualTo
                 </div>
                 <div className="flex justify-between text-xs text-slate-500 mb-2">
                   <span>{idr(m.actual)}</span>
-                  <span>dari {idr(m.budget)}</span>
+                  <span>{tf("dari {nilai}", { nilai: idr(m.budget) })}</span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className={`text-xs font-semibold px-2 py-0.5 rounded-full border ${style.chip}`}>{style.label} · {m.pct.toFixed(0)}%</span>
+                  <span className={`text-xs font-semibold px-2 py-0.5 rounded-full border ${style.chip}`}>{t(style.label)} · {m.pct.toFixed(0)}%</span>
                   <span className={`text-xs font-semibold ${m.savingPct >= 0 ? "text-emerald-600" : "text-red-600"}`}>
-                    {m.savingPct >= 0 ? "hemat " : "lebih "}{Math.abs(m.savingPct).toFixed(0)}%
+                    {m.savingPct >= 0 ? t("hemat ") : t("lebih ")}{Math.abs(m.savingPct).toFixed(0)}%
                   </span>
                 </div>
               </div>
@@ -3031,6 +3035,7 @@ function CustomChartTooltip({ active, payload, label }) {
 }
 
 function MonthlyTrendChart({ monthlyData }) {
+  const { t } = useBahasa();
   const data = monthlyData.map((m) => ({
     label: m.label,
     Anggaran: m.budget,
@@ -3046,8 +3051,8 @@ function MonthlyTrendChart({ monthlyData }) {
           <YAxis tick={{ fontSize: 11, fill: "#94A3B8" }} axisLine={false} tickLine={false} tickFormatter={(v) => (v >= 1000000 ? `${(v / 1000000).toFixed(0)}jt` : v)} />
           <Tooltip content={<CustomChartTooltip />} />
           <Legend wrapperStyle={{ fontSize: 12 }} />
-          <Bar dataKey="Anggaran" fill="#CBD5E1" radius={[4, 4, 0, 0]} barSize={18} />
-          <Bar dataKey="Realisasi" fill="#0D9488" radius={[4, 4, 0, 0]} barSize={18} />
+          <Bar name={t("Anggaran")} dataKey="Anggaran" fill="#CBD5E1" radius={[4, 4, 0, 0]} barSize={18} />
+          <Bar name={t("Realisasi")} dataKey="Realisasi" fill="#0D9488" radius={[4, 4, 0, 0]} barSize={18} />
           <Line type="monotone" dataKey="Net Sales" stroke="#F59E0B" strokeWidth={2.5} dot={{ r: 3, fill: "#F59E0B" }} />
         </ComposedChart>
       </ResponsiveContainer>
@@ -3059,26 +3064,27 @@ function MonthlyTrendChart({ monthlyData }) {
 // BUDGET TAB (Anggaran)
 // ============================================================
 function BudgetTab({ categories, addCategory, removeCategory, setCategoryField, setCategoryMonth, monthlyData, yearBudgetTotal, netSales, setNetSalesMonth, yearNetSalesTotal, travelBudgetTotal, setTravelBudget, travelUsedTotal, travelRemaining, currentYear }) {
+  const { t, tf } = useBahasa();
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="font-bold text-slate-800 text-lg">Usulan Anggaran Calendarized</h2>
-          <p className="text-sm text-slate-400">Maksimal biaya yang boleh dikeluarkan tiap bulan, per akun/kebutuhan</p>
+          <h2 className="font-bold text-slate-800 text-lg">{t("Usulan Anggaran Calendarized")}</h2>
+          <p className="text-sm text-slate-400">{t("Maksimal biaya yang boleh dikeluarkan tiap bulan, per akun/kebutuhan")}</p>
         </div>
         <button onClick={addCategory} className="flex items-center gap-1.5 bg-slate-900 hover:bg-slate-700 text-white text-sm font-semibold px-3.5 py-2 rounded-lg">
-          <Plus className="w-4 h-4" /> Tambah Baris
-        </button>
+          <Plus className="w-4 h-4" /> {t("Tambah Baris")}
+</button>
       </div>
 
       <div className="bg-white border border-slate-200 rounded-2xl overflow-x-auto shadow-sm">
         <table className="w-full text-sm min-w-[1200px]">
           <thead>
             <tr className="bg-slate-50 text-slate-500 text-xs uppercase tracking-wide">
-              <th className="text-left px-3 py-3 font-semibold w-24">Akun</th>
-              <th className="text-left px-3 py-3 font-semibold w-48">Mata Anggaran</th>
+              <th className="text-left px-3 py-3 font-semibold w-24">{t("Akun")}</th>
+              <th className="text-left px-3 py-3 font-semibold w-48">{t("Mata Anggaran")}</th>
               {MONTHS.map((m) => <th key={m} className="text-right px-2 py-3 font-semibold w-24">{m}</th>)}
-              <th className="text-right px-3 py-3 font-semibold w-28">Total</th>
+              <th className="text-right px-3 py-3 font-semibold w-28">{t("Total")}</th>
               <th className="w-10"></th>
             </tr>
           </thead>
@@ -3091,7 +3097,7 @@ function BudgetTab({ categories, addCategory, removeCategory, setCategoryField, 
                     <input value={c.akun} onChange={(e) => setCategoryField(c.id, "akun", e.target.value)} placeholder="52440002" className="w-full border border-slate-200 rounded px-2 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-teal-500" />
                   </td>
                   <td className="px-3 py-1.5">
-                    <input value={c.name} onChange={(e) => setCategoryField(c.id, "name", e.target.value)} placeholder="Nama kebutuhan" className="w-full border border-slate-200 rounded px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-teal-500" />
+                    <input value={c.name} onChange={(e) => setCategoryField(c.id, "name", e.target.value)} placeholder={t("Nama kebutuhan")} className="w-full border border-slate-200 rounded px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-teal-500" />
                   </td>
                   {c.months.map((v, i) => (
                     <td key={i} className="px-1.5 py-1.5">
@@ -3116,7 +3122,8 @@ function BudgetTab({ categories, addCategory, removeCategory, setCategoryField, 
             {categories.length === 0 && (
               <tr>
                 <td colSpan={16} className="text-center py-10 text-slate-400 text-sm">
-                  Belum ada baris anggaran. Klik "Tambah Baris" untuk mulai input.
+                  {t("Belum ada baris anggaran. Klik \"Tambah Baris\" untuk mulai input.")}
+
                 </td>
               </tr>
             )}
@@ -3127,9 +3134,9 @@ function BudgetTab({ categories, addCategory, removeCategory, setCategoryField, 
                 <td className="px-3 py-2.5 text-xs text-indigo-400">—</td>
                 <td className="px-3 py-2.5">
                   <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-indigo-900">
-                    <Plane className="w-3.5 h-3.5 text-indigo-500 shrink-0" /> Perjalanan Dinas
-                  </span>
-                  <span className="block text-[10px] text-indigo-500/80">anggaran tahunan ÷ 12</span>
+                    <Plane className="w-3.5 h-3.5 text-indigo-500 shrink-0" /> {t("Perjalanan Dinas")}
+</span>
+                  <span className="block text-[10px] text-indigo-500/80">{t("anggaran tahunan ÷ 12")}</span>
                 </td>
                 {MONTHS.map((mo) => (
                   <td key={mo} className="px-2 py-2.5 text-right text-xs text-indigo-800">{idr(travelBudgetTotal / 12)}</td>
@@ -3158,22 +3165,22 @@ function BudgetTab({ categories, addCategory, removeCategory, setCategoryField, 
       <div>
         <div className="flex items-center justify-between mb-3">
           <div>
-            <h2 className="font-bold text-slate-800 text-lg">Net Sales</h2>
-            <p className="text-sm text-slate-400">Penjualan bersih tiap bulan, dipakai untuk hitung rasio realisasi terhadap net sales</p>
+            <h2 className="font-bold text-slate-800 text-lg">{t("Net Sales")}</h2>
+            <p className="text-sm text-slate-400">{t("Penjualan bersih tiap bulan, dipakai untuk hitung rasio realisasi terhadap net sales")}</p>
           </div>
         </div>
         <div className="bg-white border border-slate-200 rounded-2xl overflow-x-auto shadow-sm">
           <table className="w-full text-sm min-w-[1200px]">
             <thead>
               <tr className="bg-teal-50 text-teal-700 text-xs uppercase tracking-wide">
-                <th className="text-left px-3 py-3 font-semibold w-24" colSpan={2}>Net Sales</th>
+                <th className="text-left px-3 py-3 font-semibold w-24" colSpan={2}>{t("Net Sales")}</th>
                 {MONTHS.map((m) => <th key={m} className="text-right px-2 py-3 font-semibold w-24">{m}</th>)}
-                <th className="text-right px-3 py-3 font-semibold w-28">Total</th>
+                <th className="text-right px-3 py-3 font-semibold w-28">{t("Total")}</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td className="px-3 py-2.5 font-semibold text-slate-700" colSpan={2}>Net Sales</td>
+                <td className="px-3 py-2.5 font-semibold text-slate-700" colSpan={2}>{t("Net Sales")}</td>
                 {netSales.map((v, i) => (
                   <td key={i} className="px-1.5 py-1.5">
                     <CurrencyInput compact value={v} onChange={(val) => setNetSalesMonth(i, val)} />
@@ -3191,25 +3198,26 @@ function BudgetTab({ categories, addCategory, removeCategory, setCategoryField, 
         <div className="flex items-center gap-2 mb-3">
           <Plane className="w-5 h-5 text-indigo-600" />
           <div>
-            <h2 className="font-bold text-slate-800 text-lg">Anggaran Perjalanan Dinas</h2>
-            <p className="text-sm text-slate-400">Total biaya perjalanan dinas untuk satu tahun ({currentYear}). Ikut dihitung di Dashboard bersama anggaran barang (dibagi rata 12 bulan), tapi tidak ikut di Forecast.</p>
+            <h2 className="font-bold text-slate-800 text-lg">{t("Anggaran Perjalanan Dinas")}</h2>
+            <p className="text-sm text-slate-400">{tf("Total biaya perjalanan dinas untuk satu tahun ({tahun}). Ikut dihitung di Dashboard bersama anggaran barang (dibagi rata 12 bulan), tapi tidak ikut di Forecast.", { tahun: currentYear })}</p>
           </div>
         </div>
         <div className="bg-white border border-indigo-200 rounded-2xl p-5 shadow-sm">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
             <div>
               <label className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5 block">
-                Anggaran Setahun
+                {t("Anggaran Setahun")}
+
               </label>
-              <CurrencyInput value={travelBudgetTotal} onChange={(v) => setTravelBudget(v)} placeholder="Masukkan total anggaran dinas" />
+              <CurrencyInput value={travelBudgetTotal} onChange={(v) => setTravelBudget(v)} placeholder={t("Masukkan total anggaran dinas")} />
             </div>
             <div className="bg-slate-50 rounded-xl px-4 py-3">
-              <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide">Sudah Terpakai</p>
+              <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide">{t("Sudah Terpakai")}</p>
               <p className="text-lg font-bold text-slate-800 mt-1">{idr(travelUsedTotal)}</p>
             </div>
             <div className={`rounded-xl px-4 py-3 ${travelRemaining < 0 ? "bg-red-50" : "bg-emerald-50"}`}>
               <p className={`text-xs font-semibold uppercase tracking-wide ${travelRemaining < 0 ? "text-red-600" : "text-emerald-700"}`}>
-                {travelRemaining < 0 ? "Melebihi Anggaran" : "Sisa Anggaran"}
+                {t(travelRemaining < 0 ? "Melebihi Anggaran" : "Sisa Anggaran")}
               </p>
               <p className={`text-lg font-bold mt-1 ${travelRemaining < 0 ? "text-red-700" : "text-emerald-700"}`}>
                 {idr(Math.abs(travelRemaining))}
@@ -3217,7 +3225,7 @@ function BudgetTab({ categories, addCategory, removeCategory, setCategoryField, 
             </div>
           </div>
           <p className="text-xs text-slate-400 mt-3">
-            Rincian pengeluarannya dicatat di tab <b>Perjalanan Dinas</b> — tiap pengeluaran otomatis mengurangi sisa anggaran di atas. Pos ini ikut dihitung di Dashboard, tapi tidak ikut di Forecast.
+            {t("Rincian pengeluarannya dicatat di tab Perjalanan Dinas — tiap pengeluaran otomatis mengurangi sisa anggaran di atas. Pos ini ikut dihitung di Dashboard, tapi tidak ikut di Forecast.")}
           </p>
         </div>
       </div>
@@ -3260,6 +3268,7 @@ function sortItems(items, sortBy) {
 }
 
 function PurchasesTab({ form, setForm, addExpense, expenses, removeExpense, updateExpenseField, replaceExpense, yearActualTotal, receivedCount, pendingCount, currentYear, requests, approveRequest, rejectRequest }) {
+  const { t, tf } = useBahasa();
   const [sortBy, setSortBy] = useState("date_desc");
   const [openMonths, setOpenMonths] = useState({});
   const [cari, setCari] = useState("");
@@ -3324,12 +3333,12 @@ function PurchasesTab({ form, setForm, addExpense, expenses, removeExpense, upda
     <div className="space-y-4">
       <div className="flex items-center justify-between flex-wrap gap-2">
         <div>
-          <h2 className="font-bold text-slate-800 text-lg">Input & Kelola Pembelian Barang</h2>
-          <p className="text-sm text-slate-400">Dikelompokkan per bulan. Klik ikon <span className="font-semibold text-teal-600">✎ Edit</span> di baris barang untuk ubah vendor, No. Receipt, atau data lain — meski barang sudah diterima.</p>
+          <h2 className="font-bold text-slate-800 text-lg">{t("Input & Kelola Pembelian Barang")}</h2>
+          <p className="text-sm text-slate-400">{t("Dikelompokkan per bulan. Klik ikon")} <span className="font-semibold text-teal-600">{t("✎ Edit")}</span> {t("di baris barang untuk ubah vendor, No. Receipt, atau data lain — meski barang sudah diterima.")}</p>
         </div>
         <div className="flex gap-2 text-xs font-semibold">
-          <span className="flex items-center gap-1 bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-1 rounded-full"><PackageCheck className="w-3.5 h-3.5" /> {receivedCount} diterima</span>
-          <span className="flex items-center gap-1 bg-amber-50 text-amber-700 border border-amber-200 px-2.5 py-1 rounded-full"><Clock className="w-3.5 h-3.5" /> {pendingCount} menunggu</span>
+          <span className="flex items-center gap-1 bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-1 rounded-full"><PackageCheck className="w-3.5 h-3.5" /> {tf("{jumlah} diterima", { jumlah: receivedCount })}</span>
+          <span className="flex items-center gap-1 bg-amber-50 text-amber-700 border border-amber-200 px-2.5 py-1 rounded-full"><Clock className="w-3.5 h-3.5" /> {tf("{jumlah} menunggu", { jumlah: pendingCount })}</span>
         </div>
       </div>
 
@@ -3373,18 +3382,19 @@ function PurchasesTab({ form, setForm, addExpense, expenses, removeExpense, upda
                 </div>
                 {rejectingId === r.id && (
                   <div className="mt-3 pt-3 border-t border-slate-100">
-                    <label className="text-xs font-semibold text-slate-500 mb-1 block">Alasan penolakan (wajib diisi)</label>
+                    <label className="text-xs font-semibold text-slate-500 mb-1 block">{t("Alasan penolakan (wajib diisi)")}</label>
                     <textarea
                       autoFocus
                       value={rejectReasonText}
                       onChange={(e) => setRejectReasonText(e.target.value)}
-                      placeholder="cth. Anggaran bulan ini sudah terpakai penuh"
+                      placeholder={t("cth. Anggaran bulan ini sudah terpakai penuh")}
                       rows={2}
                       className="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-400"
                     />
                     <div className="flex justify-end gap-2 mt-2">
                       <button onClick={() => { setRejectingId(null); setRejectReasonText(""); }} className="text-xs font-semibold text-slate-500 hover:text-slate-700 px-3 py-1.5">
-                        Batal
+                        {t("Batal")}
+
                       </button>
                       <button
                         onClick={() => handleRejectConfirm(r.id)}
@@ -3404,24 +3414,24 @@ function PurchasesTab({ form, setForm, addExpense, expenses, removeExpense, upda
 
       {/* Quick add form */}
       <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
-        <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-3">Tambah barang baru</p>
+        <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-3">{t("Tambah barang baru")}</p>
         <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-9 gap-3">
           <input type="date" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} className="border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 col-span-2 lg:col-span-1" />
-          <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Nama barang" className="border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 col-span-2" />
-          <input value={form.vendor} onChange={(e) => setForm({ ...form, vendor: e.target.value })} placeholder="Nama vendor" className="border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 col-span-2" />
-          <input value={form.unit} onChange={(e) => setForm({ ...form, unit: e.target.value })} placeholder="Satuan" className="border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
-          <CurrencyInput value={form.price} onChange={(v) => setForm({ ...form, price: v })} placeholder="Harga/pcs" />
-          <input type="number" value={form.qty} onChange={(e) => setForm({ ...form, qty: e.target.value })} placeholder="Jumlah" className="border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder={t("Nama barang")} className="border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 col-span-2" />
+          <input value={form.vendor} onChange={(e) => setForm({ ...form, vendor: e.target.value })} placeholder={t("Nama vendor")} className="border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 col-span-2" />
+          <input value={form.unit} onChange={(e) => setForm({ ...form, unit: e.target.value })} placeholder={t("Satuan")} className="border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          <CurrencyInput value={form.price} onChange={(v) => setForm({ ...form, price: v })} placeholder={t("Harga/pcs")} />
+          <input type="number" value={form.qty} onChange={(e) => setForm({ ...form, qty: e.target.value })} placeholder={t("Jumlah")} className="border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
         </div>
         <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-9 gap-3 mt-3">
-          <input value={form.prNo} onChange={(e) => setForm({ ...form, prNo: e.target.value })} placeholder="No. PR" className="border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
-          <input value={form.poNo} onChange={(e) => setForm({ ...form, poNo: e.target.value })} placeholder="No. PO" className="border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          <input value={form.prNo} onChange={(e) => setForm({ ...form, prNo: e.target.value })} placeholder={t("No. PR")} className="border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          <input value={form.poNo} onChange={(e) => setForm({ ...form, poNo: e.target.value })} placeholder={t("No. PO")} className="border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
         </div>
         <div className="flex items-center justify-between flex-wrap gap-2 mt-3">
-          <p className="text-sm text-slate-500">Total: <span className="font-bold text-slate-800">{idr(total)}</span> <span className="hidden sm:inline text-xs text-slate-400">(No. Receipt bisa diisi belakangan langsung di tabel)</span></p>
+          <p className="text-sm text-slate-500">{t("Total:")} <span className="font-bold text-slate-800">{idr(total)}</span> <span className="hidden sm:inline text-xs text-slate-400">{t("(No. Receipt bisa diisi belakangan langsung di tabel)")}</span></p>
           <button onClick={addExpense} className="flex items-center gap-1.5 bg-teal-600 hover:bg-teal-500 text-white text-sm font-semibold px-4 py-2 rounded-lg shrink-0">
-            <Plus className="w-4 h-4" /> Tambah Barang
-          </button>
+            <Plus className="w-4 h-4" /> {t("Tambah Barang")}
+</button>
         </div>
       </div>
 
@@ -3432,11 +3442,11 @@ function PurchasesTab({ form, setForm, addExpense, expenses, removeExpense, upda
           <input
             value={cari}
             onChange={(e) => setCari(e.target.value)}
-            placeholder="Cari nama barang, vendor, No. PR / PO / Receipt..."
+            placeholder={t("Cari nama barang, vendor, No. PR / PO / Receipt...")}
             className="w-full border border-slate-200 rounded-lg pl-9 pr-9 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
           />
           {cari && (
-            <button onClick={() => setCari("")} title="Hapus pencarian"
+            <button onClick={() => setCari("")} title={t("Hapus pencarian")}
               className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1">
               <X className="w-4 h-4" />
             </button>
@@ -3445,9 +3455,9 @@ function PurchasesTab({ form, setForm, addExpense, expenses, removeExpense, upda
         {kataCari && (
           <p className="text-xs mt-2 text-slate-500">
             {totalHasilCari > 0 ? (
-              <>Ditemukan <b className="text-slate-700">{totalHasilCari} barang</b> di {groups.length} bulan — bulan yang berisi hasil otomatis dibuka.</>
+              <>{t("Ditemukan")} <b className="text-slate-700">{totalHasilCari} barang</b> di {groups.length} bulan — bulan yang berisi hasil otomatis dibuka.</>
             ) : (
-              <>Tidak ada barang yang cocok dengan "<b className="text-slate-700">{cari}</b>" di tahun {currentYear}.</>
+              <>{t("Tidak ada barang yang cocok dengan \"")}<b className="text-slate-700">{cari}</b>" di tahun {currentYear}.</>
             )}
           </p>
         )}
@@ -3456,7 +3466,7 @@ function PurchasesTab({ form, setForm, addExpense, expenses, removeExpense, upda
       {/* Sort control */}
       {groups.length > 0 && (
         <div className="flex items-center gap-2 flex-wrap">
-          <span className="text-xs font-semibold text-slate-400 uppercase tracking-wide">Urutkan:</span>
+          <span className="text-xs font-semibold text-slate-400 uppercase tracking-wide">{t("Urutkan:")}</span>
           {SORT_OPTIONS.map((opt) => (
             <button
               key={opt.id}
@@ -3465,7 +3475,7 @@ function PurchasesTab({ form, setForm, addExpense, expenses, removeExpense, upda
                 sortBy === opt.id ? "bg-slate-900 text-white border-slate-900" : "bg-white text-slate-500 border-slate-200 hover:border-slate-400"
               }`}
             >
-              {opt.label}
+              {t(opt.label)}
             </button>
           ))}
         </div>
@@ -3474,12 +3484,13 @@ function PurchasesTab({ form, setForm, addExpense, expenses, removeExpense, upda
       {/* Grouped-by-month tables */}
       {groups.length === 0 && kataCari && (
         <div className="bg-white border border-slate-200 rounded-2xl py-12 text-center text-slate-400 text-sm">
-          Tidak ada barang yang cocok dengan pencarian.
+          {t("Tidak ada barang yang cocok dengan pencarian.")}
+
         </div>
       )}
       {groups.length === 0 && !kataCari && (
         <div className="bg-white border border-slate-200 rounded-2xl py-14 text-center text-slate-400 text-sm shadow-sm">
-          Belum ada barang yang diinput untuk tahun {currentYear}.
+          {tf("Belum ada barang yang diinput untuk tahun {tahun}.", { tahun: currentYear })}
         </div>
       )}
 
@@ -3505,12 +3516,12 @@ function PurchasesTab({ form, setForm, addExpense, expenses, removeExpense, upda
                 <table className="w-full text-sm min-w-[880px]">
                   <thead>
                     <tr className="bg-slate-50/60 text-slate-500 text-xs uppercase tracking-wide border-t border-slate-100">
-                      <th className="text-left px-3 py-2.5 font-semibold w-24">Tanggal</th>
-                      <th className="text-left px-3 py-2.5 font-semibold">Barang &amp; Vendor</th>
-                      <th className="text-right px-3 py-2.5 font-semibold w-44">Jumlah × Harga</th>
-                      <th className="text-right px-3 py-2.5 font-semibold w-32">Total</th>
-                      <th className="text-left px-3 py-2.5 font-semibold w-40">Dokumen</th>
-                      <th className="text-center px-3 py-2.5 font-semibold w-32">Status</th>
+                      <th className="text-left px-3 py-2.5 font-semibold w-24">{t("Tanggal")}</th>
+                      <th className="text-left px-3 py-2.5 font-semibold">{t("Barang & Vendor")}</th>
+                      <th className="text-right px-3 py-2.5 font-semibold w-44">{t("Jumlah × Harga")}</th>
+                      <th className="text-right px-3 py-2.5 font-semibold w-32">{t("Total")}</th>
+                      <th className="text-left px-3 py-2.5 font-semibold w-40">{t("Dokumen")}</th>
+                      <th className="text-center px-3 py-2.5 font-semibold w-32">{t("Status")}</th>
                       <th className="w-16"></th>
                     </tr>
                   </thead>
@@ -3541,7 +3552,7 @@ function PurchasesTab({ form, setForm, addExpense, expenses, removeExpense, upda
                           <td className="px-2 py-2.5 text-center align-top">
                             {received ? (
                               <>
-                                <span className="inline-flex items-center gap-1 text-emerald-700 bg-emerald-100 text-xs font-bold px-2 py-1 rounded-full"><CheckCircle2 className="w-3.5 h-3.5" /> Diterima</span>
+                                <span className="inline-flex items-center gap-1 text-emerald-700 bg-emerald-100 text-xs font-bold px-2 py-1 rounded-full"><CheckCircle2 className="w-3.5 h-3.5" /> {t("Diterima")}</span>
                                 {e.receiptDate && (
                                   <span className="block text-[11px] text-emerald-700/80 mt-1">
                                     {new Date(e.receiptDate + "T00:00:00").toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" })}
@@ -3549,15 +3560,15 @@ function PurchasesTab({ form, setForm, addExpense, expenses, removeExpense, upda
                                 )}
                               </>
                             ) : (
-                              <span className="inline-flex items-center gap-1 text-amber-700 bg-amber-100 text-xs font-bold px-2 py-1 rounded-full"><Clock className="w-3.5 h-3.5" /> Menunggu</span>
+                              <span className="inline-flex items-center gap-1 text-amber-700 bg-amber-100 text-xs font-bold px-2 py-1 rounded-full"><Clock className="w-3.5 h-3.5" /> {t("Menunggu")}</span>
                             )}
                           </td>
                           <td className="px-2 py-2.5 align-top">
                             <div className="flex items-center justify-center gap-0.5">
-                              <button onClick={() => setEditingItem(e)} title="Edit barang" className="text-slate-400 hover:text-teal-600 hover:bg-teal-50 p-1.5 rounded-md transition-colors">
+                              <button onClick={() => setEditingItem(e)} title={t("Edit barang")} className="text-slate-400 hover:text-teal-600 hover:bg-teal-50 p-1.5 rounded-md transition-colors">
                                 <Pencil className="w-4 h-4" />
                               </button>
-                              <button onClick={() => removeExpense(e.id)} title="Hapus barang" className="text-slate-300 hover:text-red-500 hover:bg-red-50 p-1.5 rounded-md transition-colors">
+                              <button onClick={() => removeExpense(e.id)} title={t("Hapus barang")} className="text-slate-300 hover:text-red-500 hover:bg-red-50 p-1.5 rounded-md transition-colors">
                                 <Trash2 className="w-4 h-4" />
                               </button>
                             </div>
@@ -3603,6 +3614,7 @@ function PurchasesTab({ form, setForm, addExpense, expenses, removeExpense, upda
 // PERJALANAN DINAS TAB
 // ============================================================
 function TravelTab({ travelExpenses, travelBudgetTotal, setTravelBudget, travelUsedTotal, travelRemaining, travelPctUsed, addTravelExpense, updateTravelExpense, removeTravelExpense, currentYear }) {
+  const { t, tf } = useBahasa();
   const emptyTravelForm = { date: new Date().toISOString().slice(0, 10), person: "", destination: "", purpose: "", amount: "" };
   const [travelForm, setTravelForm] = useState(emptyTravelForm);
   const [editingTravelId, setEditingTravelId] = useState(null);
@@ -3630,44 +3642,45 @@ function TravelTab({ travelExpenses, travelBudgetTotal, setTravelBudget, travelU
             <Plane className="w-5 h-5 text-indigo-600" />
           </span>
           <div>
-            <h2 className="font-bold text-slate-800 text-lg">Perjalanan Dinas {currentYear}</h2>
+            <h2 className="font-bold text-slate-800 text-lg">{tf("Perjalanan Dinas {tahun}", { tahun: currentYear })}</h2>
             <p className="text-sm text-slate-400">
-              Anggaran setahun & rinciannya. Ikut dihitung di Dashboard, tidak ikut di Forecast.
+              {t("Anggaran setahun & rinciannya. Ikut dihitung di Dashboard, tidak ikut di Forecast.")}
+
             </p>
           </div>
         </div>
         <span className="flex items-center gap-1 bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-semibold px-2.5 py-1 rounded-full shrink-0">
-          <Plane className="w-3.5 h-3.5" /> {sortedTravel.length} perjalanan
+          <Plane className="w-3.5 h-3.5" /> {tf("{jumlah} perjalanan", { jumlah: sortedTravel.length })}
         </span>
       </div>
 
       {/* Input anggaran dinas setahun */}
       <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm">
-        <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-3">Anggaran Perjalanan Dinas Setahun</p>
+        <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-3">{t("Anggaran Perjalanan Dinas Setahun")}</p>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
           <div>
-            <label className="block text-[11px] font-semibold text-slate-400 uppercase tracking-wide mb-1.5">Anggaran {currentYear}</label>
+            <label className="block text-[11px] font-semibold text-slate-400 uppercase tracking-wide mb-1.5">{tf("Anggaran {tahun}", { tahun: currentYear })}</label>
             <CurrencyInput value={travelBudgetTotal ? String(travelBudgetTotal) : ""} onChange={(v) => setTravelBudget(v)} placeholder="0" />
           </div>
           <div className="bg-slate-50 border border-slate-200 rounded-xl px-4 py-3">
-            <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wide">Sudah Terpakai</p>
+            <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wide">{t("Sudah Terpakai")}</p>
             <p className="text-lg font-bold text-slate-800 mt-0.5">{idr(travelUsedTotal)}</p>
           </div>
           <div className={`rounded-xl px-4 py-3 border ${travelRemaining < 0 ? "bg-red-50 border-red-200" : "bg-emerald-50 border-emerald-200"}`}>
             <p className={`text-[11px] font-semibold uppercase tracking-wide ${travelRemaining < 0 ? "text-red-600" : "text-emerald-700"}`}>
-              {travelRemaining < 0 ? "Melebihi Anggaran" : "Sisa Anggaran"}
+              {t(travelRemaining < 0 ? "Melebihi Anggaran" : "Sisa Anggaran")}
             </p>
             <p className={`text-lg font-bold mt-0.5 ${travelRemaining < 0 ? "text-red-700" : "text-emerald-700"}`}>{idr(Math.abs(travelRemaining))}</p>
           </div>
         </div>
         {travelBudgetTotal === 0 ? (
           <p className="text-sm text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 mt-3">
-            ⚠️ Anggaran perjalanan dinas {currentYear} belum diisi — isi dulu di kolom <b>Anggaran {currentYear}</b> di atas supaya sisa anggaran bisa terhitung.
+            {tf("⚠️ Anggaran perjalanan dinas {tahun} belum diisi — isi dulu di kolom Anggaran {tahun} di atas supaya sisa anggaran bisa terhitung.", { tahun: currentYear })}
           </p>
         ) : (
           <div className="mt-4">
             <div className="flex items-center justify-between text-xs font-semibold text-slate-500 mb-1.5">
-              <span>Pemakaian anggaran</span>
+              <span>{t("Pemakaian anggaran")}</span>
               <span className={travelPctUsed >= 100 ? "text-red-600" : travelPctUsed >= 80 ? "text-amber-600" : "text-indigo-600"}>
                 {travelPctUsed.toFixed(1)}%
               </span>
@@ -3686,13 +3699,13 @@ function TravelTab({ travelExpenses, travelBudgetTotal, setTravelBudget, travelU
           </div>
         )}
         <p className="text-xs text-slate-400 mt-3">
-          Angka ini juga bisa diubah dari tab <b>Anggaran</b>. Setiap pengeluaran di bawah otomatis mengurangi sisa anggaran.
+          {t("Angka ini juga bisa diubah dari tab Anggaran. Setiap pengeluaran di bawah otomatis mengurangi sisa anggaran.")}
         </p>
       </div>
 
       {/* Form tambah perjalanan dinas */}
       <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm mb-4">
-        <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-3">Catat Perjalanan Dinas Baru</p>
+        <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-3">{t("Catat Perjalanan Dinas Baru")}</p>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
           <input
             type="date"
@@ -3703,27 +3716,27 @@ function TravelTab({ travelExpenses, travelBudgetTotal, setTravelBudget, travelU
           <input
             value={travelForm.person}
             onChange={(e) => setTravelForm({ ...travelForm, person: e.target.value })}
-            placeholder="Nama pegawai"
+            placeholder={t("Nama pegawai")}
             className="border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
           />
           <input
             value={travelForm.destination}
             onChange={(e) => setTravelForm({ ...travelForm, destination: e.target.value })}
-            placeholder="Tujuan (kota/lokasi)"
+            placeholder={t("Tujuan (kota/lokasi)")}
             className="border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
           />
           <input
             value={travelForm.purpose}
             onChange={(e) => setTravelForm({ ...travelForm, purpose: e.target.value })}
-            placeholder="Keperluan (opsional)"
+            placeholder={t("Keperluan (opsional)")}
             className="border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
           />
-          <CurrencyInput value={travelForm.amount} onChange={(v) => setTravelForm({ ...travelForm, amount: v })} placeholder="Biaya" />
+          <CurrencyInput value={travelForm.amount} onChange={(v) => setTravelForm({ ...travelForm, amount: v })} placeholder={t("Biaya")} />
         </div>
         <div className="flex items-center justify-between flex-wrap gap-2 mt-3">
-          <p className="text-xs text-slate-400">Biaya yang dicatat otomatis mengurangi sisa anggaran dinas tahun {currentYear}.</p>
+          <p className="text-xs text-slate-400">{tf("Biaya yang dicatat otomatis mengurangi sisa anggaran dinas tahun {tahun}.", { tahun: currentYear })}</p>
           <button onClick={handleAddTravel} className="flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold px-4 py-2 rounded-lg shrink-0">
-            <Plus className="w-4 h-4" /> Catat Perjalanan
+            <Plus className="w-4 h-4" /> {t("Catat Perjalanan")}
           </button>
         </div>
       </div>
@@ -3731,21 +3744,21 @@ function TravelTab({ travelExpenses, travelBudgetTotal, setTravelBudget, travelU
       {/* Riwayat perjalanan dinas */}
       <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
         <div className="px-5 py-3.5 bg-slate-50 border-b border-slate-100">
-          <h3 className="font-bold text-slate-800 text-sm">Riwayat Perjalanan Dinas {currentYear}</h3>
+          <h3 className="font-bold text-slate-800 text-sm">{tf("Riwayat Perjalanan Dinas {tahun}", { tahun: currentYear })}</h3>
         </div>
         {sortedTravel.length === 0 ? (
-          <div className="py-12 text-center text-slate-400 text-sm">Belum ada perjalanan dinas dicatat untuk tahun ini.</div>
+          <div className="py-12 text-center text-slate-400 text-sm">{t("Belum ada perjalanan dinas dicatat untuk tahun ini.")}</div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm min-w-[760px]">
               <thead>
                 <tr className="bg-slate-50 text-slate-500 text-xs uppercase tracking-wide">
-                  <th className="text-left px-3 py-2.5 font-semibold w-28">Tanggal</th>
-                  <th className="text-left px-3 py-2.5 font-semibold">Nama Pegawai</th>
-                  <th className="text-left px-3 py-2.5 font-semibold">Tujuan</th>
-                  <th className="text-left px-3 py-2.5 font-semibold">Keperluan</th>
-                  <th className="text-right px-3 py-2.5 font-semibold w-36">Biaya</th>
-                  <th className="text-center px-3 py-2.5 font-semibold w-24">Aksi</th>
+                  <th className="text-left px-3 py-2.5 font-semibold w-28">{t("Tanggal")}</th>
+                  <th className="text-left px-3 py-2.5 font-semibold">{t("Nama Pegawai")}</th>
+                  <th className="text-left px-3 py-2.5 font-semibold">{t("Tujuan")}</th>
+                  <th className="text-left px-3 py-2.5 font-semibold">{t("Keperluan")}</th>
+                  <th className="text-right px-3 py-2.5 font-semibold w-36">{t("Biaya")}</th>
+                  <th className="text-center px-3 py-2.5 font-semibold w-24">{t("Aksi")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -3769,8 +3782,8 @@ function TravelTab({ travelExpenses, travelBudgetTotal, setTravelBudget, travelU
                       </td>
                       <td className="px-2 py-2">
                         <div className="flex items-center justify-center gap-1">
-                          <button onClick={saveEditTravel} title="Simpan" className="text-emerald-600 hover:bg-emerald-50 p-1.5 rounded-lg"><CheckCircle2 className="w-4 h-4" /></button>
-                          <button onClick={() => setEditingTravelId(null)} title="Batal" className="text-slate-400 hover:bg-slate-100 p-1.5 rounded-lg"><X className="w-4 h-4" /></button>
+                          <button onClick={saveEditTravel} title={t("Simpan")} className="text-emerald-600 hover:bg-emerald-50 p-1.5 rounded-lg"><CheckCircle2 className="w-4 h-4" /></button>
+                          <button onClick={() => setEditingTravelId(null)} title={t("Batal")} className="text-slate-400 hover:bg-slate-100 p-1.5 rounded-lg"><X className="w-4 h-4" /></button>
                         </div>
                       </td>
                     </tr>
@@ -3793,8 +3806,8 @@ function TravelTab({ travelExpenses, travelBudgetTotal, setTravelBudget, travelU
                       <td className="px-3 py-2.5 text-right font-bold text-indigo-700">{idr(t.amount)}</td>
                       <td className="px-3 py-2.5">
                         <div className="flex items-center justify-center gap-1">
-                          <button onClick={() => startEditTravel(t)} title="Edit" className="text-slate-400 hover:text-teal-600 hover:bg-teal-50 p-1.5 rounded-lg"><Pencil className="w-4 h-4" /></button>
-                          <button onClick={() => removeTravelExpense(t.id)} title="Hapus" className="text-slate-300 hover:text-red-500 hover:bg-red-50 p-1.5 rounded-lg"><Trash2 className="w-4 h-4" /></button>
+                          <button onClick={() => startEditTravel(t)} title={t("Edit")} className="text-slate-400 hover:text-teal-600 hover:bg-teal-50 p-1.5 rounded-lg"><Pencil className="w-4 h-4" /></button>
+                          <button onClick={() => removeTravelExpense(t.id)} title={t("Hapus")} className="text-slate-300 hover:text-red-500 hover:bg-red-50 p-1.5 rounded-lg"><Trash2 className="w-4 h-4" /></button>
                         </div>
                       </td>
                     </tr>
@@ -3819,6 +3832,7 @@ function TravelTab({ travelExpenses, travelBudgetTotal, setTravelBudget, travelU
 // Panel untuk menyalin link khusus operator. Link-nya memakai hash (#/ambil/...)
 // supaya jalan di hosting statis mana pun tanpa pengaturan rewrite tambahan.
 function OperatorLinkPanel({ department }) {
+  const { t } = useBahasa();
   const [disalin, setDisalin] = useState(false);
   const url = typeof window !== "undefined"
     ? `${window.location.origin}${window.location.pathname}#/ambil/${department}`
@@ -3839,11 +3853,11 @@ function OperatorLinkPanel({ department }) {
     <div className="bg-violet-50 border border-violet-200 rounded-2xl p-4 sm:p-5">
       <div className="flex items-center gap-2 mb-1.5">
         <Send className="w-4 h-4 text-violet-700 shrink-0" />
-        <h3 className="font-bold text-violet-900 text-sm">Link Khusus Operator</h3>
+        <h3 className="font-bold text-violet-900 text-sm">{t("Link Khusus Operator")}</h3>
       </div>
       <p className="text-sm text-slate-600 leading-relaxed">
-        Kirim link ini ke operator. Yang terbuka hanya form ambil barang — anggaran, pembelian,
-        dan menu lain tidak kelihatan. Setiap pengambilan langsung mengurangi stok di sini.
+        {t("Kirim link ini ke operator. Yang terbuka hanya form ambil barang — anggaran, pembelian, dan menu lain tidak kelihatan. Setiap pengambilan langsung mengurangi stok di sini.")}
+
       </p>
       <div className="flex gap-2 mt-3 flex-wrap">
         <input id="operator-link-input" readOnly value={url}
@@ -3859,8 +3873,8 @@ function OperatorLinkPanel({ department }) {
         </a>
       </div>
       <p className="text-[11px] text-slate-500 mt-2">
-        Link ini khusus departemen yang sedang dibuka. Siapa pun yang punya link bisa mencatat
-        pengambilan, jadi bagikan hanya ke operator yang berhak.
+        {t("Link ini khusus departemen yang sedang dibuka. Siapa pun yang punya link bisa mencatat pengambilan, jadi bagikan hanya ke operator yang berhak.")}
+
       </p>
     </div>
   );
@@ -3882,6 +3896,7 @@ function StockTab({
   addOpnameStock, issueStock, setStockMinimum, setStockPack, removeStockItem, removeStockMovement,
   removeOperatorIssue, goToPurchases, department,
 }) {
+  const { t, tf } = useBahasa();
   const today = new Date().toISOString().slice(0, 10);
   const [startDraft, setStartDraft] = useState(stockStartDate || today);
   const [editStart, setEditStart] = useState(false);
@@ -3928,9 +3943,10 @@ function StockTab({
           <Boxes className="w-5 h-5 text-teal-700" />
         </span>
         <div>
-          <h2 className="font-bold text-slate-800 text-lg">Monitoring Stok Barang</h2>
+          <h2 className="font-bold text-slate-800 text-lg">{t("Monitoring Stok Barang")}</h2>
           <p className="text-sm text-slate-400">
-            Barang masuk otomatis dari No. Receipt di tab Pembelian. Stok berjalan terus lintas tahun.
+            {t("Barang masuk otomatis dari No. Receipt di tab Pembelian. Stok berjalan terus lintas tahun.")}
+
           </p>
         </div>
       </div>
@@ -3941,25 +3957,23 @@ function StockTab({
       {/* Tanggal mulai pantau stok */}
       {!stockStartDate ? (
         <div className="bg-sky-50 border border-sky-200 rounded-2xl p-4 sm:p-5">
-          <h3 className="font-bold text-sky-900 text-sm">Tentukan dulu tanggal mulai stok dipantau</h3>
+          <h3 className="font-bold text-sky-900 text-sm">{t("Tentukan dulu tanggal mulai stok dipantau")}</h3>
           <p className="text-sm text-slate-600 mt-1.5 leading-relaxed">
-            Pembelian lama di sistem ini barangnya sudah terlanjur datang dan sebagian sudah terpakai,
-            tapi pengambilannya tidak pernah tercatat. Kalau semuanya ikut dihitung masuk, sisa stok
-            akan jauh lebih besar daripada kenyataan di gudang.
+            {t("Pembelian lama di sistem ini barangnya sudah terlanjur datang dan sebagian sudah terpakai, tapi pengambilannya tidak pernah tercatat. Kalau semuanya ikut dihitung masuk, sisa stok akan jauh lebih besar daripada kenyataan di gudang.")}
           </p>
           <p className="text-sm text-slate-600 mt-2 leading-relaxed">
-            Jadi tentukan satu tanggal sebagai garis mulai. Pembelian <b>sebelum</b> tanggal itu
-            diabaikan, dan stok awalnya Anda isi sekali dari hasil hitung fisik (opname).
+            {t("Jadi tentukan satu tanggal sebagai garis mulai. Pembelian sebelum tanggal itu diabaikan, dan stok awalnya Anda isi sekali dari hasil hitung fisik (opname).")}
           </p>
           <div className="flex items-end gap-3 mt-4 flex-wrap">
             <div>
-              <label className="block text-[11px] font-semibold text-slate-400 uppercase tracking-wide mb-1.5">Mulai Pantau Stok Dari</label>
+              <label className="block text-[11px] font-semibold text-slate-400 uppercase tracking-wide mb-1.5">{t("Mulai Pantau Stok Dari")}</label>
               <input type="date" value={startDraft} onChange={(e) => setStartDraft(e.target.value)}
                 className="border border-slate-200 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
             </div>
             <button onClick={() => setStockStartDate(startDraft)}
               className="bg-sky-700 hover:bg-sky-600 text-white text-sm font-semibold px-4 py-2 rounded-lg">
-              Mulai Pantau Stok
+              {t("Mulai Pantau Stok")}
+
             </button>
           </div>
         </div>
@@ -3976,22 +3990,22 @@ function StockTab({
               <input type="date" value={startDraft} onChange={(e) => setStartDraft(e.target.value)}
                 className="border border-slate-200 rounded-lg px-2 py-1 text-xs focus:outline-none focus:ring-2 focus:ring-teal-500" />
               <button onClick={() => { setStockStartDate(startDraft); setEditStart(false); }}
-                className="text-xs font-semibold text-emerald-700 hover:text-emerald-600">Simpan</button>
-              <button onClick={() => setEditStart(false)} className="text-xs text-slate-400 hover:text-slate-600">Batal</button>
+                className="text-xs font-semibold text-emerald-700 hover:text-emerald-600">{t("Simpan")}</button>
+              <button onClick={() => setEditStart(false)} className="text-xs text-slate-400 hover:text-slate-600">{t("Batal")}</button>
             </span>
           ) : (
             <button onClick={() => { setStartDraft(stockStartDate); setEditStart(true); }}
-              className="text-xs font-semibold text-teal-700 hover:text-teal-600 shrink-0">Ubah tanggal</button>
+              className="text-xs font-semibold text-teal-700 hover:text-teal-600 shrink-0">{t("Ubah tanggal")}</button>
           )}
         </div>
       )}
 
       {/* Ringkasan */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <SummaryCard label="Jenis Barang" value={String(stockLevels.length)} tone="slate" icon={Boxes} />
-        <SummaryCard label="Stok Aman" value={String(stockLevels.filter((r) => r.status === "aman").length)} tone="emerald" icon={CheckCircle2} />
-        <SummaryCard label="Perlu Order" value={String(stockLevels.filter((r) => r.status === "order").length)} tone="amber" icon={AlertTriangle} />
-        <SummaryCard label="Habis" value={String(stockLevels.filter((r) => r.status === "habis" || r.status === "minus").length)} tone="red" icon={XCircle} />
+        <SummaryCard label={t("Jenis Barang")} value={String(stockLevels.length)} tone="slate" icon={Boxes} />
+        <SummaryCard label={t("Stok Aman")} value={String(stockLevels.filter((r) => r.status === "aman").length)} tone="emerald" icon={CheckCircle2} />
+        <SummaryCard label={t("Perlu Order")} value={String(stockLevels.filter((r) => r.status === "order").length)} tone="amber" icon={AlertTriangle} />
+        <SummaryCard label={t("Habis")} value={String(stockLevels.filter((r) => r.status === "habis" || r.status === "minus").length)} tone="red" icon={XCircle} />
       </div>
 
       {/* Alert */}
@@ -4006,7 +4020,8 @@ function StockTab({
               <div key={r.key} className="bg-white border border-amber-200 rounded-xl px-3 py-2.5">
                 <p className="font-semibold text-slate-800 text-sm leading-tight">{r.name}</p>
                 <p className="text-xs text-slate-500 mt-1">
-                  Sisa <b className={r.onHand <= 0 ? "text-red-600" : "text-amber-700"}>{r.onHand} {r.unit}</b>
+                  {t("Sisa")}
+ <b className={r.onHand <= 0 ? "text-red-600" : "text-amber-700"}>{r.onHand} {r.unit}</b>
                   {r.minStock > 0 && <> · minimum {r.minStock} {r.unit}</>}
                 </p>
               </div>
@@ -4018,17 +4033,17 @@ function StockTab({
       {/* Posisi stok */}
       <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
         <div className="px-5 py-3.5 bg-slate-50 border-b border-slate-100 flex items-center justify-between flex-wrap gap-2">
-          <h3 className="font-bold text-slate-800 text-sm">Posisi Stok</h3>
+          <h3 className="font-bold text-slate-800 text-sm">{t("Posisi Stok")}</h3>
           <div className="relative">
             <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
-            <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Cari barang"
+            <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t("Cari barang")}
               className="border border-slate-200 rounded-lg pl-8 pr-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
           </div>
         </div>
         {visibleLevels.length === 0 ? (
           <div className="py-12 text-center text-slate-400 text-sm px-5">
             {stockLevels.length === 0
-              ? "Belum ada barang di stok. Isi stok awal hasil opname di bawah, lalu isi No. Receipt di tab Pembelian setiap barang datang."
+              ? t("Belum ada barang di stok. Isi stok awal hasil opname di bawah, lalu isi No. Receipt di tab Pembelian setiap barang datang.")
               : "Tidak ada barang yang cocok dengan pencarian."}
           </div>
         ) : (
@@ -4036,16 +4051,16 @@ function StockTab({
             <table className="w-full text-sm min-w-[1080px]">
               <thead>
                 <tr className="bg-slate-50 text-slate-500 text-xs uppercase tracking-wide">
-                  <th className="text-left px-3 py-2.5 font-semibold">Nama Barang</th>
-                  <th className="text-center px-3 py-2.5 font-semibold w-20">Satuan</th>
-                  <th className="text-center px-3 py-2.5 font-semibold w-52">Isi per Kemasan</th>
-                  <th className="text-right px-3 py-2.5 font-semibold w-28">Dari Receipt</th>
-                  <th className="text-right px-3 py-2.5 font-semibold w-28">Stok Awal</th>
-                  <th className="text-right px-3 py-2.5 font-semibold w-24">Keluar</th>
-                  <th className="text-right px-3 py-2.5 font-semibold w-24">Sisa</th>
-                  <th className="text-center px-3 py-2.5 font-semibold w-32">Stok Minimum</th>
-                  <th className="text-center px-3 py-2.5 font-semibold w-32">Status</th>
-                  <th className="text-center px-3 py-2.5 font-semibold w-16">Aksi</th>
+                  <th className="text-left px-3 py-2.5 font-semibold">{t("Nama Barang")}</th>
+                  <th className="text-center px-3 py-2.5 font-semibold w-20">{t("Satuan")}</th>
+                  <th className="text-center px-3 py-2.5 font-semibold w-52">{t("Isi per Kemasan")}</th>
+                  <th className="text-right px-3 py-2.5 font-semibold w-28">{t("Dari Receipt")}</th>
+                  <th className="text-right px-3 py-2.5 font-semibold w-28">{t("Stok Awal")}</th>
+                  <th className="text-right px-3 py-2.5 font-semibold w-24">{t("Keluar")}</th>
+                  <th className="text-right px-3 py-2.5 font-semibold w-24">{t("Sisa")}</th>
+                  <th className="text-center px-3 py-2.5 font-semibold w-32">{t("Stok Minimum")}</th>
+                  <th className="text-center px-3 py-2.5 font-semibold w-32">{t("Status")}</th>
+                  <th className="text-center px-3 py-2.5 font-semibold w-16">{t("Aksi")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -4078,11 +4093,11 @@ function StockTab({
                       </td>
                       <td className="px-3 py-2.5 text-center">
                         <span className={`inline-flex items-center gap-1.5 text-xs font-semibold px-2 py-0.5 rounded-full border ${st.cls}`}>
-                          <span className={`w-1.5 h-1.5 rounded-full ${st.dot}`} /> {st.label}
+                          <span className={`w-1.5 h-1.5 rounded-full ${st.dot}`} /> {t(st.label)}
                         </span>
                       </td>
                       <td className="px-3 py-2.5 text-center">
-                        <button onClick={() => removeStockItem(r.name)} title="Hapus stok awal & pengambilan barang ini"
+                        <button onClick={() => removeStockItem(r.name)} title={t("Hapus stok awal & pengambilan barang ini")}
                           disabled={r.fromReceipt > 0}
                           className={`p-1.5 rounded-lg ${r.fromReceipt > 0 ? "text-slate-200 cursor-not-allowed" : "text-slate-300 hover:text-red-500 hover:bg-red-50"}`}>
                           <Trash2 className="w-4 h-4" />
@@ -4096,12 +4111,9 @@ function StockTab({
           </div>
         )}
         <p className="px-5 py-3 text-xs text-slate-400 border-t border-slate-100">
-          <b>Dari Receipt</b> = otomatis dari pembelian yang No. Receipt-nya sudah diisi · <b>Stok Awal</b> = hasil
-          opname yang Anda input di bawah. Isi <b>Stok Minimum</b> supaya barangnya muncul di peringatan "Perlu Order".
+          {t("Dari Receipt = otomatis dari pembelian yang No. Receipt-nya sudah diisi · Stok Awal = hasil opname yang Anda input di bawah. Isi Stok Minimum supaya barangnya muncul di peringatan Perlu Order.")}
           <br />
-          <b>Isi per Kemasan</b> dipakai kalau barang dibeli per kemasan tapi dipakai per satuan kecil —
-          misalnya beli 1 box isi 10 pcs: isi angkanya 10 dan satuannya pcs. Semua angka stok, pengambilan,
-          dan stok minimum memakai satuan kecil itu.
+          {t("Isi per Kemasan dipakai kalau barang dibeli per kemasan tapi dipakai per satuan kecil — misalnya beli 1 box isi 10 pcs: isi angkanya 10 dan satuannya pcs. Semua angka stok, pengambilan, dan stok minimum memakai satuan kecil itu.")}
         </p>
       </div>
 
@@ -4112,28 +4124,27 @@ function StockTab({
           <span className="flex items-center gap-2">
             <Clock className="w-4 h-4 text-amber-700 shrink-0" />
             <span className="font-bold text-slate-800 text-sm">
-              {awaitingReceiptRows.length} pembelian belum punya No. Receipt
+              {tf("{jumlah} pembelian belum punya No. Receipt", { jumlah: awaitingReceiptRows.length })}
             </span>
           </span>
-          <span className="text-xs font-semibold text-amber-700 shrink-0">{showAwaiting ? "Tutup ▲" : "Lihat ▼"}</span>
+          <span className="text-xs font-semibold text-amber-700 shrink-0">{t(showAwaiting ? "Tutup ▲" : "Lihat ▼")}</span>
         </button>
         <div className="px-5 py-3 text-xs text-slate-500 border-b border-slate-100">
-          Barang-barang ini <b>belum dihitung masuk stok</b>. Begitu barangnya datang, isi No. Receipt-nya
-          di tab <b>Pembelian</b> — stok akan bertambah otomatis.
-          <button onClick={goToPurchases} className="ml-1 font-semibold text-teal-700 hover:text-teal-600">Buka tab Pembelian →</button>
+          {t("Barang-barang ini belum dihitung masuk stok. Begitu barangnya datang, isi No. Receipt-nya di tab Pembelian — stok akan bertambah otomatis.")}
+          <button onClick={goToPurchases} className="ml-1 font-semibold text-teal-700 hover:text-teal-600">{t("Buka tab Pembelian →")}</button>
         </div>
         {showAwaiting && (
           awaitingReceiptRows.length === 0 ? (
-            <div className="py-8 text-center text-slate-400 text-sm">Semua pembelian sudah punya No. Receipt.</div>
+            <div className="py-8 text-center text-slate-400 text-sm">{t("Semua pembelian sudah punya No. Receipt.")}</div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm min-w-[620px]">
                 <thead>
                   <tr className="bg-slate-50 text-slate-500 text-xs uppercase tracking-wide">
-                    <th className="text-left px-3 py-2.5 font-semibold w-28">Tgl Beli</th>
-                    <th className="text-left px-3 py-2.5 font-semibold">Nama Barang</th>
-                    <th className="text-left px-3 py-2.5 font-semibold">Vendor</th>
-                    <th className="text-right px-3 py-2.5 font-semibold w-24">Jumlah</th>
+                    <th className="text-left px-3 py-2.5 font-semibold w-28">{t("Tgl Beli")}</th>
+                    <th className="text-left px-3 py-2.5 font-semibold">{t("Nama Barang")}</th>
+                    <th className="text-left px-3 py-2.5 font-semibold">{t("Vendor")}</th>
+                    <th className="text-right px-3 py-2.5 font-semibold w-24">{t("Jumlah")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
@@ -4161,8 +4172,8 @@ function StockTab({
           </span>
         </button>
         <p className="text-xs text-slate-400 mt-1.5">
-          Dipakai sekali saat mulai (hasil hitung fisik gudang), dan sewaktu-waktu untuk mengoreksi
-          selisih hasil opname. Penerimaan barang harian tidak perlu diinput di sini.
+          {t("Dipakai sekali saat mulai (hasil hitung fisik gudang), dan sewaktu-waktu untuk mengoreksi selisih hasil opname. Penerimaan barang harian tidak perlu diinput di sini.")}
+
         </p>
         {(showOpname || stockLevels.length === 0) && (
           <>
@@ -4170,13 +4181,13 @@ function StockTab({
               <input type="date" value={opname.date} onChange={(e) => setOpname({ ...opname, date: e.target.value })}
                 className="border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
               <input value={opname.name} onChange={(e) => setOpname({ ...opname, name: e.target.value })}
-                placeholder="Nama barang" list="stock-item-names"
+                placeholder={t("Nama barang")} list="stock-item-names"
                 className="border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
-              <input value={opname.unit} onChange={(e) => setOpname({ ...opname, unit: e.target.value })} placeholder="Satuan"
+              <input value={opname.unit} onChange={(e) => setOpname({ ...opname, unit: e.target.value })} placeholder={t("Satuan")}
                 className="border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
-              <input type="number" min="1" value={opname.qty} onChange={(e) => setOpname({ ...opname, qty: e.target.value })} placeholder="Jumlah"
+              <input type="number" min="1" value={opname.qty} onChange={(e) => setOpname({ ...opname, qty: e.target.value })} placeholder={t("Jumlah")}
                 className="border border-slate-200 rounded-lg px-3 py-2 text-sm text-right focus:outline-none focus:ring-2 focus:ring-teal-500" />
-              <input value={opname.party} onChange={(e) => setOpname({ ...opname, party: e.target.value })} placeholder="Petugas (opsional)"
+              <input value={opname.party} onChange={(e) => setOpname({ ...opname, party: e.target.value })} placeholder={t("Petugas (opsional)")}
                 className="border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
             </div>
             <div className="flex justify-end mt-3">
@@ -4193,27 +4204,27 @@ function StockTab({
       <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm">
         <div className="flex items-center gap-2 mb-3">
           <ArrowUpFromLine className="w-4 h-4 text-slate-700 shrink-0" />
-          <h3 className="font-bold text-slate-800 text-sm">Ambil Barang dari Stok</h3>
+          <h3 className="font-bold text-slate-800 text-sm">{t("Ambil Barang dari Stok")}</h3>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
           <input type="date" value={issue.date} onChange={(e) => setIssue({ ...issue, date: e.target.value })}
             className="border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
           <select value={issue.key} onChange={(e) => setIssue({ ...issue, key: e.target.value })}
             className="border border-slate-200 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-500">
-            <option value="">Pilih barang</option>
+            <option value="">{t("Pilih barang")}</option>
             {stockLevels.map((r) => (
               <option key={r.key} value={r.key} disabled={r.onHand <= 0}>{r.name} — sisa {r.onHand} {r.unit}</option>
             ))}
           </select>
-          <input type="number" min="1" value={issue.qty} onChange={(e) => setIssue({ ...issue, qty: e.target.value })} placeholder="Jumlah"
+          <input type="number" min="1" value={issue.qty} onChange={(e) => setIssue({ ...issue, qty: e.target.value })} placeholder={t("Jumlah")}
             className="border border-slate-200 rounded-lg px-3 py-2 text-sm text-right focus:outline-none focus:ring-2 focus:ring-teal-500" />
-          <input value={issue.party} onChange={(e) => setIssue({ ...issue, party: e.target.value })} placeholder="Nama pengambil"
+          <input value={issue.party} onChange={(e) => setIssue({ ...issue, party: e.target.value })} placeholder={t("Nama pengambil")}
             className="border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
-          <input value={issue.note} onChange={(e) => setIssue({ ...issue, note: e.target.value })} placeholder="Keperluan (opsional)"
+          <input value={issue.note} onChange={(e) => setIssue({ ...issue, note: e.target.value })} placeholder={t("Keperluan (opsional)")}
             className="border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
         </div>
         <div className="flex items-center justify-between flex-wrap gap-2 mt-3">
-          <p className="text-xs text-slate-400">Jumlah yang diambil otomatis mengurangi sisa stok.</p>
+          <p className="text-xs text-slate-400">{t("Jumlah yang diambil otomatis mengurangi sisa stok.")}</p>
           <button onClick={handleIssue}
             className="flex items-center gap-1.5 bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold px-4 py-2 rounded-lg shrink-0">
             <Plus className="w-4 h-4" /> Catat Pengambilan
@@ -4228,9 +4239,9 @@ function StockTab({
       {/* Riwayat */}
       <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
         <div className="px-5 py-3.5 bg-slate-50 border-b border-slate-100 flex items-center justify-between flex-wrap gap-2">
-          <h3 className="font-bold text-slate-800 text-sm">Riwayat Keluar Masuk Barang</h3>
+          <h3 className="font-bold text-slate-800 text-sm">{t("Riwayat Keluar Masuk Barang")}</h3>
           <div className="flex gap-1">
-            {[["all", "Semua"], ["in", "Masuk"], ["out", "Keluar"]].map(([v, label]) => (
+            {[["all", t("Semua")], ["in", t("Masuk")], ["out", t("Keluar")]].map(([v, label]) => (
               <button key={v} onClick={() => setHistFilter(v)}
                 className={`text-xs font-semibold px-2.5 py-1 rounded-lg border ${
                   histFilter === v ? "bg-slate-900 text-white border-slate-900" : "bg-white text-slate-500 border-slate-200 hover:bg-slate-50"
@@ -4239,19 +4250,19 @@ function StockTab({
           </div>
         </div>
         {shownHist.length === 0 ? (
-          <div className="py-12 text-center text-slate-400 text-sm">Belum ada mutasi barang.</div>
+          <div className="py-12 text-center text-slate-400 text-sm">{t("Belum ada mutasi barang.")}</div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm min-w-[800px]">
               <thead>
                 <tr className="bg-slate-50 text-slate-500 text-xs uppercase tracking-wide">
-                  <th className="text-left px-3 py-2.5 font-semibold w-28">Tanggal</th>
-                  <th className="text-center px-3 py-2.5 font-semibold w-32">Jenis</th>
-                  <th className="text-left px-3 py-2.5 font-semibold">Barang</th>
-                  <th className="text-right px-3 py-2.5 font-semibold w-24">Jumlah</th>
-                  <th className="text-left px-3 py-2.5 font-semibold">Vendor / Nama</th>
-                  <th className="text-left px-3 py-2.5 font-semibold">Keterangan</th>
-                  <th className="text-center px-3 py-2.5 font-semibold w-16">Aksi</th>
+                  <th className="text-left px-3 py-2.5 font-semibold w-28">{t("Tanggal")}</th>
+                  <th className="text-center px-3 py-2.5 font-semibold w-32">{t("Jenis")}</th>
+                  <th className="text-left px-3 py-2.5 font-semibold">{t("Barang")}</th>
+                  <th className="text-right px-3 py-2.5 font-semibold w-24">{t("Jumlah")}</th>
+                  <th className="text-left px-3 py-2.5 font-semibold">{t("Vendor / Nama")}</th>
+                  <th className="text-left px-3 py-2.5 font-semibold">{t("Keterangan")}</th>
+                  <th className="text-center px-3 py-2.5 font-semibold w-16">{t("Aksi")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -4281,13 +4292,13 @@ function StockTab({
                       <td className="px-3 py-2.5 text-slate-500">{h.note || "—"}</td>
                       <td className="px-3 py-2.5 text-center">
                         {h.kind === "receipt" ? (
-                          <span title="Dihapus dengan mengosongkan No. Receipt di tab Pembelian" className="text-slate-200 cursor-not-allowed inline-block p-1.5">
+                          <span title={t("Dihapus dengan mengosongkan No. Receipt di tab Pembelian")} className="text-slate-200 cursor-not-allowed inline-block p-1.5">
                             <Trash2 className="w-4 h-4" />
                           </span>
                         ) : (
                           <button
                             onClick={() => (h.kind === "operator" ? removeOperatorIssue(h.id) : removeStockMovement(h.id))}
-                            title="Hapus"
+                            title={t("Hapus")}
                             className="text-slate-300 hover:text-red-500 hover:bg-red-50 p-1.5 rounded-lg">
                             <Trash2 className="w-4 h-4" />
                           </button>
@@ -4316,6 +4327,7 @@ function StockTab({
 // REQUEST TAB (Request Pembelian oleh SPV)
 // ============================================================
 function RequestTab({ requests, addRequest, deleteRequest, currentYear }) {
+  const { t, tf } = useBahasa();
   const [productName, setProductName] = useState("");
   const [qty, setQty] = useState("");
   const [requestedBy, setRequestedBy] = useState("");
@@ -4362,31 +4374,31 @@ function RequestTab({ requests, addRequest, deleteRequest, currentYear }) {
   return (
     <div className="space-y-4">
       <div>
-        <h2 className="font-bold text-slate-800 text-lg">Request Pembelian</h2>
-        <p className="text-sm text-slate-400">Ajukan permintaan pembelian barang — tim Pembelian akan meninjau dan menyetujui atau menolaknya.</p>
+        <h2 className="font-bold text-slate-800 text-lg">{t("Request Pembelian")}</h2>
+        <p className="text-sm text-slate-400">{t("Ajukan permintaan pembelian barang — tim Pembelian akan meninjau dan menyetujui atau menolaknya.")}</p>
       </div>
 
       {/* Form request baru */}
       <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
-        <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-3">Ajukan Request Baru</p>
+        <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-3">{t("Ajukan Request Baru")}</p>
         <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
           <input
             value={productName}
             onChange={(e) => setProductName(e.target.value)}
-            placeholder="Nama produk yang ingin dibeli"
+            placeholder={t("Nama produk yang ingin dibeli")}
             className="border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 md:col-span-2"
           />
           <input
             type="number"
             value={qty}
             onChange={(e) => setQty(e.target.value)}
-            placeholder="Jumlah"
+            placeholder={t("Jumlah")}
             className="border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
           />
           <input
             value={requestedBy}
             onChange={(e) => setRequestedBy(e.target.value)}
-            placeholder="Nama SPV/Pemohon (opsional)"
+            placeholder={t("Nama SPV/Pemohon (opsional)")}
             className="border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
           />
         </div>
@@ -4400,7 +4412,7 @@ function RequestTab({ requests, addRequest, deleteRequest, currentYear }) {
       {/* Riwayat request, dikelompokkan per bulan */}
       {groups.length === 0 && (
         <div className="bg-white border border-slate-200 rounded-2xl py-14 text-center text-slate-400 text-sm shadow-sm">
-          Belum ada request pembelian yang diajukan untuk tahun {currentYear}.
+          {tf("Belum ada request pembelian yang diajukan untuk tahun {tahun}.", { tahun: currentYear })}
         </div>
       )}
 
@@ -4419,7 +4431,7 @@ function RequestTab({ requests, addRequest, deleteRequest, currentYear }) {
                   <span className="text-xs font-semibold text-slate-400 bg-slate-200/70 px-2 py-0.5 rounded-full">{g.items.length} request</span>
                 </div>
                 {pendingInMonth > 0 && (
-                  <span className="text-xs font-bold text-amber-700 bg-amber-100 px-2.5 py-1 rounded-full">{pendingInMonth} menunggu</span>
+                  <span className="text-xs font-bold text-amber-700 bg-amber-100 px-2.5 py-1 rounded-full">{tf("{jumlah} menunggu", { jumlah: pendingInMonth })}</span>
                 )}
               </button>
 
@@ -4445,7 +4457,7 @@ function RequestTab({ requests, addRequest, deleteRequest, currentYear }) {
                               <BadgeIcon className="w-3.5 h-3.5" /> {badge.label}
                             </span>
                             {r.status === "pending" && (
-                              <button onClick={() => deleteRequest(r.id)} title="Batalkan request" className="text-slate-300 hover:text-red-500 p-1.5">
+                              <button onClick={() => deleteRequest(r.id)} title={t("Batalkan request")} className="text-slate-300 hover:text-red-500 p-1.5">
                                 <Trash2 className="w-4 h-4" />
                               </button>
                             )}
@@ -4453,12 +4465,13 @@ function RequestTab({ requests, addRequest, deleteRequest, currentYear }) {
                         </div>
                         {r.status === "rejected" && r.rejectReason && (
                           <div className="mt-2 bg-red-50 border border-red-200 rounded-lg px-3 py-2 text-xs text-red-700">
-                            <span className="font-bold">Alasan ditolak:</span> {r.rejectReason}
+                            <span className="font-bold">{t("Alasan ditolak:")}</span> {r.rejectReason}
                           </div>
                         )}
                         {r.status === "approved" && (
                           <div className="mt-2 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2 text-xs text-emerald-700">
-                            Disetujui — sudah masuk ke form pembelian di tab Pembelian.
+                            {t("Disetujui — sudah masuk ke form pembelian di tab Pembelian.")}
+
                           </div>
                         )}
                       </div>
@@ -4478,6 +4491,7 @@ function RequestTab({ requests, addRequest, deleteRequest, currentYear }) {
 // FORECAST TAB — rencana pembelian barang otomatis (bukan anggaran)
 // ============================================================
 function ForecastTab({ expensesByYear, years, addRequest, flashToast, department, settings, setSettings }) {
+  const { t } = useBahasa();
   const nowY = new Date().getFullYear();
   const nowM = new Date().getMonth() + 1;
   // Peringatan: bulan berjalan belum ada pembelian tercatat, padahal bulan yang sama
@@ -4850,12 +4864,12 @@ function ForecastTab({ expensesByYear, years, addRequest, flashToast, department
     <div className="space-y-4">
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
-          <h2 className="font-bold text-slate-800 text-lg">Forecast Rencana Pembelian Barang</h2>
-          <p className="text-sm text-slate-400">Prediksi otomatis dari pola pembelian tahun-tahun sebelumnya — bukan anggaran, murni rencana barang apa saja yang kemungkinan perlu dibeli. Perjalanan dinas tidak ikut dihitung di sini.</p>
+          <h2 className="font-bold text-slate-800 text-lg">{t("Forecast Rencana Pembelian Barang")}</h2>
+          <p className="text-sm text-slate-400">{t("Prediksi otomatis dari pola pembelian tahun-tahun sebelumnya — bukan anggaran, murni rencana barang apa saja yang kemungkinan perlu dibeli. Perjalanan dinas tidak ikut dihitung di sini.")}</p>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
           <div className="flex items-center gap-1.5 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5">
-            <label className="text-[11px] sm:text-xs font-semibold text-slate-500 whitespace-nowrap">Kenaikan harga/th</label>
+            <label className="text-[11px] sm:text-xs font-semibold text-slate-500 whitespace-nowrap">{t("Kenaikan harga/th")}</label>
             <input
               type="number"
               min={0}
@@ -4880,14 +4894,15 @@ function ForecastTab({ expensesByYear, years, addRequest, flashToast, department
             <ChevronDown className="w-4 h-4 absolute right-2 sm:right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400" />
           </div>
           <button onClick={exportForecastExcel} disabled={!forecast.length} className="flex items-center gap-1.5 sm:gap-2 bg-teal-600 hover:bg-teal-500 disabled:opacity-40 text-white text-xs sm:text-sm font-semibold px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-lg shadow-sm">
-            <Download className="w-4 h-4 shrink-0" /> <span className="hidden sm:inline">Export Excel</span>
+            <Download className="w-4 h-4 shrink-0" /> <span className="hidden sm:inline">{t("Export Excel")}</span>
           </button>
         </div>
       </div>
 
       {historicalYears.length === 0 ? (
         <div className="bg-white border border-slate-200 rounded-2xl py-14 text-center text-slate-400 text-sm shadow-sm">
-          Belum ada riwayat pembelian sama sekali — forecast baru bisa dihitung setelah ada data pembelian minimal 1 tahun.
+          {t("Belum ada riwayat pembelian sama sekali — forecast baru bisa dihitung setelah ada data pembelian minimal 1 tahun.")}
+
         </div>
       ) : (
         <>
@@ -4898,13 +4913,13 @@ function ForecastTab({ expensesByYear, years, addRequest, flashToast, department
           )}
           {historicalYears.includes(new Date().getFullYear()) && new Date().getMonth() + 1 < 3 && (
             <div className="bg-sky-50 border border-sky-200 text-sky-800 rounded-xl px-4 py-3 text-xs">
-              🛡️ Tahun <b>{new Date().getFullYear()}</b> baru berjalan {new Date().getMonth() + 1} bulan, jadi <b>belum ikut dihitung untuk tren</b> — data sesedikit itu terlalu rawan meleset kalau diproyeksikan jadi setahun penuh. Forecast di bawah untuk sementara memakai tahun-tahun yang sudah lengkap saja, dan akan otomatis mulai memperhitungkan {new Date().getFullYear()} setelah lewat bulan ke-3.
+              🛡️ Tahun <b>{new Date().getFullYear()}</b> baru berjalan {new Date().getMonth() + 1} bulan, jadi <b>{t("belum ikut dihitung untuk tren")}</b> — data sesedikit itu terlalu rawan meleset kalau diproyeksikan jadi setahun penuh. Forecast di bawah untuk sementara memakai tahun-tahun yang sudah lengkap saja, dan akan otomatis mulai memperhitungkan {new Date().getFullYear()} setelah lewat bulan ke-3.
             </div>
           )}
           {historicalYears.includes(nowY) && nowM >= 3 && (
             <div className="bg-sky-50 border border-sky-200 text-sky-800 rounded-xl px-4 py-3 text-xs">
-              ℹ️ Tahun <b>{nowY}</b> masih berjalan. Bulan <b>Januari–{MONTHS_FULL[nowM - 2] || "Desember"}</b> dipakai apa adanya;
-              bulan {MONTHS_FULL[nowM - 1]} yang sedang berjalan <b>ditaksir dari pola bulan yang sama tahun lalu</b>, dan
+              ℹ️ Tahun <b>{nowY}</b> {t("masih berjalan. Bulan")} <b>Januari–{MONTHS_FULL[nowM - 2] || "Desember"}</b> dipakai apa adanya;
+              bulan {MONTHS_FULL[nowM - 1]} yang sedang berjalan <b>{t("ditaksir dari pola bulan yang sama tahun lalu")}</b>, dan
               taksirannya menyusut sendiri seiring pembelian bulan ini Anda input. Jadi angka di bawah tetap layak dipakai
               kapan pun ditarik, tidak harus menunggu tutup tahun.
             </div>
@@ -4917,11 +4932,11 @@ function ForecastTab({ expensesByYear, years, addRequest, flashToast, department
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <label className="block text-[11px] font-semibold text-slate-400 uppercase tracking-wide mb-1">Kategori Budget</label>
+                <label className="block text-[11px] font-semibold text-slate-400 uppercase tracking-wide mb-1">{t("Kategori Budget")}</label>
                 <input
                   value={settings.kategoriBudget || ""}
                   onChange={(e) => setSettings({ ...settings, kategoriBudget: e.target.value })}
-                  placeholder="mis. Perlengkapan Pabrik"
+                  placeholder={t("mis. Perlengkapan Pabrik")}
                   className="w-full border border-slate-200 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
                 />
               </div>
@@ -4939,7 +4954,7 @@ function ForecastTab({ expensesByYear, years, addRequest, flashToast, department
                 <input
                   value={settings.maCode || ""}
                   onChange={(e) => setSettings({ ...settings, maCode: e.target.value })}
-                  placeholder="mis. 52440003"
+                  placeholder={t("mis. 52440003")}
                   className="w-full border border-slate-200 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
                 />
               </div>
@@ -4971,15 +4986,15 @@ function ForecastTab({ expensesByYear, years, addRequest, flashToast, department
           {bulanIniKosong && (
             <div className="bg-amber-50 border border-amber-300 rounded-xl px-4 py-3 text-sm text-amber-900">
               ⚠️ Belum ada pembelian <b>{MONTHS_FULL[nowM - 1]} {nowY}</b> yang tercatat, padahal {MONTHS_FULL[nowM - 1]} {nowY - 1} ada.
-              Kalau memang sudah ada pembelian bulan ini tapi belum diinput, <b>input dulu di tab Pembelian</b> sebelum menarik
+              Kalau memang sudah ada pembelian bulan ini tapi belum diinput, <b>{t("input dulu di tab Pembelian")}</b> sebelum menarik
               forecast — kalau tidak, prediksi di bawah akan lebih rendah dari seharusnya.
             </div>
           )}
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <SummaryCard label="Item Terdeteksi" value={totalItems} tone="slate" />
+            <SummaryCard label={t("Item Terdeteksi")} value={totalItems} tone="slate" />
             <SummaryCard label={`Estimasi Total Biaya ${targetYear}`} value={idr(totalEstimatedCost)} tone="slate" icon={TrendingUp} />
-            <SummaryCard label="Tahun Data Historis" value={historicalYears.join(", ")} tone="slate" />
+            <SummaryCard label={t("Tahun Data Historis")} value={historicalYears.join(", ")} tone="slate" />
           </div>
 
           {totalEstimatedCost > totalEstimatedCostNoInflation && (
@@ -5004,12 +5019,12 @@ function ForecastTab({ expensesByYear, years, addRequest, flashToast, department
                 <thead>
                   <tr className="bg-slate-50 text-slate-500 text-xs uppercase tracking-wide">
                     <th className="text-left px-3 py-2.5 font-semibold w-10"></th>
-                    <th className="text-left px-3 py-2.5 font-semibold">Nama Barang</th>
-                    <th className="text-left px-3 py-2.5 font-semibold">Vendor Utama</th>
-                    <th className="text-right px-3 py-2.5 font-semibold">Rata² Qty/Tahun</th>
-                    <th className="text-center px-3 py-2.5 font-semibold">Tren</th>
-                    <th className="text-right px-3 py-2.5 font-semibold">Prediksi Qty</th>
-                    <th className="text-right px-3 py-2.5 font-semibold">Estimasi Biaya</th>
+                    <th className="text-left px-3 py-2.5 font-semibold">{t("Nama Barang")}</th>
+                    <th className="text-left px-3 py-2.5 font-semibold">{t("Vendor Utama")}</th>
+                    <th className="text-right px-3 py-2.5 font-semibold">{t("Rata² Qty/Tahun")}</th>
+                    <th className="text-center px-3 py-2.5 font-semibold">{t("Tren")}</th>
+                    <th className="text-right px-3 py-2.5 font-semibold">{t("Prediksi Qty")}</th>
+                    <th className="text-right px-3 py-2.5 font-semibold">{t("Estimasi Biaya")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
@@ -5058,7 +5073,7 @@ function ForecastTab({ expensesByYear, years, addRequest, flashToast, department
                               <p className="text-[11px] text-slate-400 mt-2">
                                 Harga terakhir tercatat: <b>{idr(f.lastPrice)}</b>/{f.unit} (tahun {f.lastPriceYear})
                                 {f.yearsAhead > 0 && (
-                                  <> · diproyeksikan jadi <b className="text-slate-600">{idr(Math.round(f.projectedPrice))}</b>/{f.unit} di {f.targetYear} (naik {f.inflationPct}%/tahun selama {f.yearsAhead} tahun)</>
+                                  <> {t("· diproyeksikan jadi")} <b className="text-slate-600">{idr(Math.round(f.projectedPrice))}</b>/{f.unit} di {f.targetYear} (naik {f.inflationPct}%/tahun selama {f.yearsAhead} tahun)</>
                                 )}
                                 {" "}· berdasarkan {f.historicalYears} tahun data historis
                               </p>
@@ -5082,6 +5097,7 @@ function ForecastTab({ expensesByYear, years, addRequest, flashToast, department
 // QUALITY & OPERATIONAL DASHBOARD — bandingkan Pharma vs Kosmetik
 // ============================================================
 function QualityDashboard({ flashToast }) {
+  const { t } = useBahasa();
   const [qualityYear, setQualityYear] = useState(new Date().getFullYear());
   const [availableYears, setAvailableYears] = useState([new Date().getFullYear()]);
   const [loading, setLoading] = useState(true);
@@ -5321,7 +5337,7 @@ function QualityDashboard({ flashToast }) {
     <div className="space-y-6">
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
-          <h2 className="font-bold text-slate-800 text-lg">Ringkasan Eksekutif — Quality & Operational Div Head</h2>
+          <h2 className="font-bold text-slate-800 text-lg">{t("Ringkasan Eksekutif — Quality & Operational Div Head")}</h2>
           <p className="text-sm text-slate-400">Perbandingan Pharma Non Pharma vs Kosmetik, tahun berjalan (YTD s/d {monthName(pharmaMetrics.effectiveCutoff)} — otomatis mengikuti tanggal hari ini)</p>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
@@ -5336,7 +5352,7 @@ function QualityDashboard({ flashToast }) {
             <ChevronDown className="w-4 h-4 absolute right-2 sm:right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400" />
           </div>
           <button onClick={exportQualityExcel} className="flex items-center gap-1.5 sm:gap-2 bg-teal-600 hover:bg-teal-500 text-white text-xs sm:text-sm font-semibold px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-lg shadow-sm">
-            <Download className="w-4 h-4 shrink-0" /> <span className="hidden sm:inline">Export Excel</span>
+            <Download className="w-4 h-4 shrink-0" /> <span className="hidden sm:inline">{t("Export Excel")}</span>
           </button>
           <button onClick={exportQualityPdf} disabled={pdfLoading} className="flex items-center gap-1.5 sm:gap-2 bg-slate-800 hover:bg-slate-700 disabled:opacity-60 text-white text-xs sm:text-sm font-semibold px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-lg shadow-sm">
             {pdfLoading ? <Loader2 className="w-4 h-4 animate-spin shrink-0" /> : <FileText className="w-4 h-4 shrink-0" />}
@@ -5348,7 +5364,7 @@ function QualityDashboard({ flashToast }) {
       {/* Total realisasi gabungan */}
       <div className="bg-slate-900 text-white rounded-2xl p-5 flex items-center justify-between">
         <div>
-          <p className="text-xs uppercase tracking-wide text-slate-400 font-semibold">Total Realisasi Gabungan (Pharma + Kosmetik)</p>
+          <p className="text-xs uppercase tracking-wide text-slate-400 font-semibold">{t("Total Realisasi Gabungan (Pharma + Kosmetik)")}</p>
           <p className="text-2xl font-bold mt-1">{idr(combinedRealisasi)}</p>
         </div>
         <TrendingUp className="w-8 h-8 text-teal-400" />
@@ -5356,7 +5372,7 @@ function QualityDashboard({ flashToast }) {
 
       {/* Perbandingan Total Realisasi (bar) */}
       <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
-        <h3 className="font-bold text-slate-800 mb-4">Perbandingan Total Realisasi</h3>
+        <h3 className="font-bold text-slate-800 mb-4">{t("Perbandingan Total Realisasi")}</h3>
         <div className="space-y-3">
           {deptCards.map((d) => (
             <div key={d.label}>
@@ -5374,10 +5390,10 @@ function QualityDashboard({ flashToast }) {
 
       {/* Grafik-grafik kecil — perbandingan KPI finance antar departemen */}
       <div>
-        <h3 className="font-bold text-slate-800 mb-3">Grafik Perbandingan Kinerja</h3>
+        <h3 className="font-bold text-slate-800 mb-3">{t("Grafik Perbandingan Kinerja")}</h3>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
           <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
-            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2">Anggaran vs Realisasi (YTD)</p>
+            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2">{t("Anggaran vs Realisasi (YTD)")}</p>
             <div style={{ width: "100%", height: 200 }}>
               <ResponsiveContainer>
                 <ComposedChart
@@ -5392,15 +5408,15 @@ function QualityDashboard({ flashToast }) {
                   <YAxis tick={{ fontSize: 10, fill: "#94A3B8" }} axisLine={false} tickLine={false} tickFormatter={(v) => (v >= 1000000 ? `${(v / 1000000).toFixed(0)}jt` : v)} />
                   <Tooltip formatter={(v) => idr(v)} contentStyle={{ fontSize: 12, borderRadius: 8 }} />
                   <Legend wrapperStyle={{ fontSize: 11 }} />
-                  <Bar dataKey="Anggaran" fill="#CBD5E1" radius={[4, 4, 0, 0]} barSize={28} />
-                  <Bar dataKey="Realisasi" fill="#0D9488" radius={[4, 4, 0, 0]} barSize={28} />
+                  <Bar name={t("Anggaran")} dataKey="Anggaran" fill="#CBD5E1" radius={[4, 4, 0, 0]} barSize={28} />
+                  <Bar name={t("Realisasi")} dataKey="Realisasi" fill="#0D9488" radius={[4, 4, 0, 0]} barSize={28} />
                 </ComposedChart>
               </ResponsiveContainer>
             </div>
           </div>
 
           <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
-            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2">% Terpakai YTD</p>
+            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2">{t("% Terpakai YTD")}</p>
             <div style={{ width: "100%", height: 200 }}>
               <ResponsiveContainer>
                 <ComposedChart
@@ -5426,7 +5442,7 @@ function QualityDashboard({ flashToast }) {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
-            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2">Rasio Realisasi terhadap Net Sales</p>
+            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2">{t("Rasio Realisasi terhadap Net Sales")}</p>
             <div style={{ width: "100%", height: 180 }}>
               <ResponsiveContainer>
                 <ComposedChart
@@ -5450,7 +5466,7 @@ function QualityDashboard({ flashToast }) {
           </div>
 
           <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
-            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2">Penghematan</p>
+            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2">{t("Penghematan")}</p>
             <div style={{ width: "100%", height: 180 }}>
               <ResponsiveContainer>
                 <ComposedChart
@@ -5482,19 +5498,19 @@ function QualityDashboard({ flashToast }) {
             <h3 className={`font-bold mb-4 ${toneMap[d.color].text}`}>{d.label}</h3>
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-sm text-slate-500">Total Realisasi</span>
+                <span className="text-sm text-slate-500">{t("Total Realisasi")}</span>
                 <span className="font-bold text-slate-800">{idr(d.data.totalRealisasi)}</span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-sm text-slate-500">% Terpakai YTD</span>
+                <span className="text-sm text-slate-500">{t("% Terpakai YTD")}</span>
                 <span className="font-bold text-slate-800">{d.data.pctTerpakaiYTD.toFixed(1)}%</span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-sm text-slate-500">Rasio Realisasi terhadap Net Sales</span>
+                <span className="text-sm text-slate-500">{t("Rasio Realisasi terhadap Net Sales")}</span>
                 <span className="font-bold text-slate-800">{d.data.ratioYTD.toFixed(2)}%</span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-sm text-slate-500">Penghematan</span>
+                <span className="text-sm text-slate-500">{t("Penghematan")}</span>
                 <span className={`font-bold ${d.data.penghematanYTD >= 0 ? "text-emerald-600" : "text-red-600"}`}>{d.data.penghematanYTD.toFixed(1)}%</span>
               </div>
             </div>
@@ -5504,19 +5520,19 @@ function QualityDashboard({ flashToast }) {
 
       {/* Rata-rata gabungan kedua departemen */}
       <div className="bg-white border-2 border-teal-200 rounded-2xl p-5 shadow-sm">
-        <h3 className="font-bold text-teal-700 mb-1">Rata-rata Gabungan (Pharma Non Pharma + Kosmetik)</h3>
-        <p className="text-xs text-slate-400 mb-4">Rata-rata sederhana dari kedua departemen — (Pharma + Kosmetik) ÷ 2</p>
+        <h3 className="font-bold text-teal-700 mb-1">{t("Rata-rata Gabungan (Pharma Non Pharma + Kosmetik)")}</h3>
+        <p className="text-xs text-slate-400 mb-4">{t("Rata-rata sederhana dari kedua departemen — (Pharma + Kosmetik) ÷ 2")}</p>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div className="bg-teal-50 rounded-xl p-4">
-            <p className="text-xs text-teal-700 font-semibold uppercase tracking-wide">% Terpakai YTD</p>
+            <p className="text-xs text-teal-700 font-semibold uppercase tracking-wide">{t("% Terpakai YTD")}</p>
             <p className="text-2xl font-bold text-teal-800 mt-1">{avgPctTerpakaiYTD.toFixed(1)}%</p>
           </div>
           <div className="bg-teal-50 rounded-xl p-4">
-            <p className="text-xs text-teal-700 font-semibold uppercase tracking-wide">Rasio Realisasi terhadap Net Sales</p>
+            <p className="text-xs text-teal-700 font-semibold uppercase tracking-wide">{t("Rasio Realisasi terhadap Net Sales")}</p>
             <p className="text-2xl font-bold text-teal-800 mt-1">{avgRatioYTD.toFixed(2)}%</p>
           </div>
           <div className="bg-teal-50 rounded-xl p-4">
-            <p className="text-xs text-teal-700 font-semibold uppercase tracking-wide">Penghematan</p>
+            <p className="text-xs text-teal-700 font-semibold uppercase tracking-wide">{t("Penghematan")}</p>
             <p className={`text-2xl font-bold mt-1 ${avgPenghematanYTD >= 0 ? "text-emerald-700" : "text-red-600"}`}>{avgPenghematanYTD.toFixed(1)}%</p>
           </div>
         </div>
@@ -5535,6 +5551,7 @@ function Field({ label, children }) {
 }
 
 function EditPurchaseModal({ item, onCancel, onSave }) {
+  const { t } = useBahasa();
   const [draft, setDraft] = useState({ ...item });
   const total = num(draft.price) * num(draft.qty);
   const received = !!(draft.receiptNo && draft.receiptNo.trim() !== "");
@@ -5548,7 +5565,7 @@ function EditPurchaseModal({ item, onCancel, onSave }) {
             <div className="w-8 h-8 rounded-lg bg-teal-50 flex items-center justify-center">
               <Pencil className="w-4 h-4 text-teal-600" />
             </div>
-            <h3 className="font-bold text-slate-800">Edit Barang</h3>
+            <h3 className="font-bold text-slate-800">{t("Edit Barang")}</h3>
           </div>
           <button onClick={onCancel} className="text-slate-400 hover:text-slate-600 hover:bg-slate-100 p-1.5 rounded-md">
             <X className="w-5 h-5" />
@@ -5557,42 +5574,42 @@ function EditPurchaseModal({ item, onCancel, onSave }) {
 
         <div className="p-6 space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <Field label="Tanggal">
+            <Field label={t("Tanggal")}>
               <input type="date" value={draft.date} onChange={(e) => setDraft({ ...draft, date: e.target.value })} className={inputCls} />
             </Field>
-            <Field label="Satuan">
+            <Field label={t("Satuan")}>
               <input value={draft.unit} onChange={(e) => setDraft({ ...draft, unit: e.target.value })} placeholder="pcs / roll / box" className={inputCls} />
             </Field>
           </div>
 
-          <Field label="Nama Barang">
+          <Field label={t("Nama Barang")}>
             <input value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} className={inputCls} />
           </Field>
 
-          <Field label="Nama Vendor">
-            <input value={draft.vendor || ""} onChange={(e) => setDraft({ ...draft, vendor: e.target.value })} placeholder="cth. PT Sumber Jaya" className={inputCls} />
+          <Field label={t("Nama Vendor")}>
+            <input value={draft.vendor || ""} onChange={(e) => setDraft({ ...draft, vendor: e.target.value })} placeholder={t("cth. PT Sumber Jaya")} className={inputCls} />
           </Field>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <Field label="Harga per pcs">
+            <Field label={t("Harga per pcs")}>
               <CurrencyInput value={draft.price} onChange={(v) => setDraft({ ...draft, price: v })} />
             </Field>
-            <Field label="Jumlah">
+            <Field label={t("Jumlah")}>
               <input type="number" value={draft.qty} onChange={(e) => setDraft({ ...draft, qty: e.target.value })} className={inputCls + " text-right"} />
             </Field>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <Field label="No. PR">
+            <Field label={t("No. PR")}>
               <input value={draft.prNo || ""} onChange={(e) => setDraft({ ...draft, prNo: e.target.value })} placeholder="-" className={inputCls} />
             </Field>
-            <Field label="No. PO">
+            <Field label={t("No. PO")}>
               <input value={draft.poNo || ""} onChange={(e) => setDraft({ ...draft, poNo: e.target.value })} placeholder="-" className={inputCls} />
             </Field>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <Field label="No. Receipt">
+            <Field label={t("No. Receipt")}>
               <input
                 value={draft.receiptNo || ""}
                 onChange={(e) => {
@@ -5603,11 +5620,11 @@ function EditPurchaseModal({ item, onCancel, onSave }) {
                     receiptDate: val.trim() && !d.receiptDate ? new Date().toISOString().slice(0, 10) : d.receiptDate,
                   }));
                 }}
-                placeholder="Isi kalau barang sudah diterima"
+                placeholder={t("Isi kalau barang sudah diterima")}
                 className={`${inputCls} font-semibold ${received ? "border-emerald-300 text-emerald-700 bg-emerald-50" : ""}`}
               />
             </Field>
-            <Field label="Tanggal Diterima">
+            <Field label={t("Tanggal Diterima")}>
               <div className="flex gap-1.5">
                 <input
                   type="date"
@@ -5618,7 +5635,7 @@ function EditPurchaseModal({ item, onCancel, onSave }) {
                 <button
                   type="button"
                   onClick={() => setDraft({ ...draft, receiptDate: new Date().toISOString().slice(0, 10) })}
-                  title="Isi tanggal hari ini"
+                  title={t("Isi tanggal hari ini")}
                   className="shrink-0 px-2.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-500 hover:bg-slate-50"
                 >
                   Hari ini
@@ -5637,13 +5654,14 @@ function EditPurchaseModal({ item, onCancel, onSave }) {
         </div>
 
         <div className="px-6 py-4 border-t border-slate-100 flex justify-end gap-2 sticky bottom-0 bg-white rounded-b-2xl">
-          <button onClick={onCancel} className="px-4 py-2 text-sm font-semibold text-slate-500 hover:text-slate-700">Batal</button>
+          <button onClick={onCancel} className="px-4 py-2 text-sm font-semibold text-slate-500 hover:text-slate-700">{t("Batal")}</button>
           <button
             onClick={() => onSave(draft)}
             disabled={!draft.date || !draft.name || !draft.qty}
             className="px-5 py-2 bg-teal-600 hover:bg-teal-500 disabled:bg-slate-300 disabled:cursor-not-allowed text-white text-sm font-bold rounded-lg"
           >
-            Simpan Perubahan
+            {t("Simpan Perubahan")}
+
           </button>
         </div>
       </div>
